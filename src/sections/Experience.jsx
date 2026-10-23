@@ -1,20 +1,15 @@
-import React from "react";
-
 import {
   BriefcaseBusiness,
   CalendarDays,
   MapPin,
-  Award,
-  ExternalLink,
   Check,
+  ArrowRight,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 
 
 /* =========================================================
    EXPERIENCE DATA
-
-   In future:
-   Just add another object inside this array.
 ========================================================= */
 
 const experiences = [
@@ -41,84 +36,6 @@ const experiences = [
 
       "Used Git and GitHub for version control, source-code management, and maintaining project repositories.",
     ],
-  },
-
-
-  /* =======================================================
-     FUTURE EXPERIENCE EXAMPLE
-
-     In future, when you complete another internship/job,
-     copy this object and place it below the first one.
-
-  {
-    id: 2,
-
-    role: "Software Developer Intern",
-
-    company: "XYZ Technologies",
-
-    location: "Hyderabad, Telangana",
-
-    duration: "January 2027 – June 2027",
-
-    description:
-      "Worked as a software development intern contributing to frontend development, backend services, APIs, databases, and application development.",
-
-    responsibilities: [
-      "Developed reusable frontend components using React.js.",
-
-      "Worked with Python backend services and REST APIs.",
-
-      "Integrated frontend applications with relational databases.",
-
-      "Used Git and GitHub for collaborative development and version control.",
-    ],
-  },
-
-  ======================================================= */
-];
-
-
-/* =========================================================
-   CERTIFICATION DATA
-
-   Put your certificate files directly inside:
-
-   public/
-
-   Example:
-
-   public/
-   ├── frontend_development.pdf
-   ├── Python_Certificate.pdf
-   ├── sql_certificate.pdf
-   └── Kaleem_Aqthar_Resume.pdf
-
-   IMPORTANT:
-   The filename in href must match the actual file
-   name exactly.
-========================================================= */
-
-const certifications = [
-  {
-    id: 1,
-    category: "Frontend",
-    title: "Frontend Development",
-    href: "/frontend_development.pdf",
-  },
-
-  {
-    id: 2,
-    category: "Programming",
-    title: "Python",
-    href: "/Python_Certificate.pdf",
-  },
-
-  {
-    id: 3,
-    category: "Database",
-    title: "SQL",
-    href: "/sql_certificate.pdf",
   },
 ];
 
@@ -154,19 +71,36 @@ function Experience() {
 
 
         {/* =================================================
-            SECTION HEADING
+            SECTION HEADING + EXPLORE ACTION
         ================================================= */}
 
-        <div className="experience-heading">
+        <div className="experience-header-flex">
 
-          <h2>
-            Experience & Certifications
-          </h2>
+          <div className="experience-heading-content">
 
-          <p>
-            Practical development experience supported by
-            hands-on training and technical certifications.
-          </p>
+            <h2>
+              Work &amp; Training Experience
+            </h2>
+
+            <p>
+              Practical development experience supported by
+              hands-on training and technical projects.
+            </p>
+
+          </div>
+
+          <div className="experience-explore-action">
+
+            <Link
+              to="/explore"
+              className="explore-work-btn"
+              aria-label="Explore my learning journey and verified credentials"
+            >
+              <span>Explore My Work</span>
+              <ArrowRight size={15} />
+            </Link>
+
+          </div>
 
         </div>
 
@@ -279,10 +213,6 @@ function Experience() {
           ))}
 
         </div>
-
-
-       
-
 
       </div>
     </section>

@@ -10,65 +10,102 @@ import {
 } from "react-icons/fa";
 
 const projects = [
+
   {
-  title: "Shopii – Full Stack E-Commerce Platform",
+    title: "AI Resume Screener & Career Advisor",
 
-  year: "2026",
+    year: "2026",
 
-  description:
-    "A production-ready full-stack e-commerce platform with secure authentication, email OTP verification, product search and filtering, dynamic cart management, Razorpay payments, order tracking, PDF invoice generation, automated email notifications, and admin inventory management. Deployed with Vercel and AWS EC2.",
+    description:
+      "A Generative AI-powered application that analyzes resumes against job descriptions to generate a compatibility score, identify matching and missing skills, highlight candidate strengths, and provide actionable improvement suggestions. Features a document-grounded Career Advisor using Retrieval-Augmented Generation (RAG), Sentence Transformers embeddings, FAISS vector search, Gemini API integration, PDF text extraction, and structured JSON outputs. Built with Streamlit to deliver an interactive resume analysis and career guidance experience.",
 
-  technologies: [
-    "React.js",
-    "JavaScript",
-    "HTML5",
-    "CSS3",
-    "Bootstrap",
-    "Python",
-    "Flask",
-    "MySQL",
-    "REST APIs",
-    "Razorpay",
-    "AWS EC2",
-    "Gunicorn",
-    "Nginx",
-    "Vercel",
-  ],
+    note: 'Click "Yes, get this app back up!" to start the app.',
 
-  github:
-    "https://github.com/KaleemAqthar/shopii_frontend",
+    technologies: [
+      "Python",
+      "Streamlit",
+      "Google Gemini API",
+      "Generative AI",
+      "LLM Integration",
+      "Prompt Engineering",
+      "Retrieval-Augmented Generation (RAG)",
+      "Sentence Transformers",
+      "Text Embeddings",
+      "FAISS",
+      "LangChain",
+      "PyPDF",
+      "Python-dotenv",
+      "JSON Processing",
+      "Git",
+      "GitHub",
+    ],
 
-  live:
-    "https://shopii-m.vercel.app",
-},
+    github:
+      "https://github.com/KaleemAqthar/AI-Resume-Screener-career-advisor",
+
+    live:
+      "https://ai-resume-screener-career-advisor.streamlit.app/",
+  },
+
   {
-  title: "EasyRental – Property Rental Web Application",
+    title: "Shopii – Full Stack E-Commerce Platform",
 
-  year: "2026",
+    year: "2026",
 
-  description:
-    "A responsive property rental web application that enables users to browse, search, filter, and manage property listings with authentication, favorites, protected routes, and complete CRUD functionality.",
+    description:
+      "A production-ready full-stack e-commerce platform with secure authentication, email OTP verification, product search and filtering, dynamic cart management, Razorpay payments, order tracking, PDF invoice generation, automated email notifications, and admin inventory management. Deployed with Vercel and AWS EC2.",
 
-  technologies: [
-    "React.js",
-    "JavaScript",
-    "Redux Toolkit",
-    "React Router",
-    "Axios",
-    "JSON Server",
-    "HTML5",
-    "CSS3",
-    "React Toastify",
-    "Netlify",
-  ],
+    technologies: [
+      "React.js",
+      "JavaScript",
+      "HTML5",
+      "CSS3",
+      "Bootstrap",
+      "Python",
+      "Flask",
+      "MySQL",
+      "REST APIs",
+      "Razorpay",
+      "AWS EC2",
+      "Gunicorn",
+      "Nginx",
+      "Vercel",
+    ],
 
-  github:
-    "https://github.com/KaleemAqthar/Easyrental-frontend-",
+    github:
+      "https://github.com/KaleemAqthar/shopii_frontend",
 
-  live:
-    "https://easyrentalkaleem.netlify.app/",
-},
-  
+    live:
+      "https://shopii-m.vercel.app",
+  },
+  {
+    title: "EasyRental – Property Rental Web Application",
+
+    year: "2026",
+
+    description:
+      "A responsive property rental web application that enables users to browse, search, filter, and manage property listings with authentication, favorites, protected routes, and complete CRUD functionality.",
+
+    technologies: [
+      "React.js",
+      "JavaScript",
+      "Redux Toolkit",
+      "React Router",
+      "Axios",
+      "JSON Server",
+      "HTML5",
+      "CSS3",
+      "React Toastify",
+      "Netlify",
+    ],
+
+    github:
+      "https://github.com/KaleemAqthar/Easyrental-frontend-",
+
+    live:
+      "https://easyrentalkaleem.netlify.app/",
+  },
+
 
   {
     title:
@@ -248,6 +285,15 @@ export default function Projects() {
                   }
                 </p>
 
+                {project.note && (
+                  <p className="mt-3.5 flex items-center gap-2 text-xs sm:text-sm font-medium text-red-500 dark:text-red-400">
+                    <span className="inline-flex items-center px-1.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wider rounded border border-red-500/30 bg-red-500/10">
+                      Note
+                    </span>
+                    <span>{project.note}</span>
+                  </p>
+                )}
+
                 <div className="mt-auto pt-8">
 
                   <div className="flex flex-wrap gap-2">
@@ -318,13 +364,13 @@ export default function Projects() {
 
                     {project.live !==
                       "#" && (
-                      <a
-                        href={
-                          project.live
-                        }
-                        target="_blank"
-                        rel="noreferrer"
-                        className="
+                        <a
+                          href={
+                            project.live
+                          }
+                          target="_blank"
+                          rel="noreferrer"
+                          className="
                           inline-flex
                           items-center
                           gap-2
@@ -338,14 +384,14 @@ export default function Projects() {
                           transition
                           hover:bg-white/10
                         "
-                      >
-                        Live Demo
+                        >
+                          Live Demo
 
-                        <ArrowUpRight
-                          size={16}
-                        />
-                      </a>
-                    )}
+                          <ArrowUpRight
+                            size={16}
+                          />
+                        </a>
+                      )}
 
                   </div>
 

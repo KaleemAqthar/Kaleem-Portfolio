@@ -12,7 +12,9 @@ import {
 
 import "./index.css";
 
+
 import App from "./App.jsx";
+import { ThemeProvider } from "./components/theme-provider";
 import "./scrollAnimation.js";
 
 
@@ -20,10 +22,10 @@ createRoot(
   document.getElementById("root")
 ).render(
   <StrictMode>
-
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
-
+    <ThemeProvider defaultTheme="dark">
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </ThemeProvider>
   </StrictMode>
 );

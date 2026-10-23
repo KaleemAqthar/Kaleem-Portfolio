@@ -1,11 +1,10 @@
-import {
-  ArrowDown,
-} from "lucide-react";
 
 import {
   FaGithub,
   FaLinkedin,
 } from "react-icons/fa";
+
+import { GridPattern } from "@/components/ui/grid-pattern";
 
 export default function Hero() {
   return (
@@ -21,9 +20,43 @@ export default function Hero() {
         px-5
         pb-28
         pt-20
+        isolate
       "
     >
-      <div className="mx-auto max-w-5xl text-center">
+      {/* Hero-specific subtle grid layer with soft radial mask and highlighted squares */}
+      <GridPattern
+        width={40}
+        height={40}
+        x={-1}
+        y={-1}
+        strokeDasharray="0"
+        squares={[
+          [4, 3],
+          [5, 1],
+          [8, 2],
+          [6, 6],
+          [10, 5],
+          [13, 3],
+          [15, 7],
+          [3, 8],
+          [11, 9],
+        ]}
+        className="
+          pointer-events-none
+          absolute
+          inset-0
+          h-full
+          w-full
+          stroke-neutral-300/70
+          fill-neutral-400/10
+          dark:stroke-white/[0.12]
+          dark:fill-white/[0.04]
+          [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_75%)]
+          [-webkit-mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_75%)]
+        "
+      />
+
+      <div className="relative z-10 mx-auto max-w-5xl text-center">
 
         <p
           className="
@@ -31,7 +64,8 @@ export default function Hero() {
             text-base
             font-medium
             tracking-wide
-            text-neutral-400
+            text-neutral-500
+            dark:text-neutral-400
             sm:text-lg
           "
         >
@@ -43,7 +77,8 @@ export default function Hero() {
             text-5xl
             font-semibold
             tracking-[-0.04em]
-            text-white
+            text-neutral-900
+            dark:text-white
             sm:text-6xl
             md:text-7xl
             lg:text-8xl
@@ -57,7 +92,8 @@ export default function Hero() {
             mt-5
             text-xl
             font-medium
-            text-neutral-300
+            text-neutral-700
+            dark:text-neutral-300
             sm:text-2xl
             md:text-3xl
           "
@@ -73,7 +109,8 @@ export default function Hero() {
             text-[15px]
             font-normal
             leading-7
-            text-neutral-400
+            text-neutral-600
+            dark:text-neutral-400
             sm:text-base
             md:text-lg
             md:leading-8
@@ -98,16 +135,19 @@ export default function Hero() {
             href="#projects"
             className="
               rounded-full
-              bg-white
+              bg-neutral-900
               px-7
               py-3
               text-sm
               font-semibold
-              text-black
+              text-white
               transition
               duration-300
               hover:scale-[1.03]
-              hover:bg-neutral-200
+              hover:bg-neutral-800
+              dark:bg-white
+              dark:text-black
+              dark:hover:bg-neutral-200
               sm:text-base
             "
           >
@@ -115,28 +155,33 @@ export default function Hero() {
           </a>
 
           <a
-  href="/Kaleem_Aqthar_Resume.pdf"
-  target="_blank"
-  rel="noopener noreferrer"
-  className="
-    rounded-full
-    border
-    border-white/15
-    bg-white/[0.03]
-    px-7
-    py-3
-    text-sm
-    font-semibold
-    text-white
-    transition
-    duration-300
-    hover:border-white/30
-    hover:bg-white/[0.07]
-    sm:text-base
-  "
->
-  View Resume
-</a>
+            href="/Kaleem_Aqthar_Resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="
+              rounded-full
+              border
+              border-neutral-300/80
+              bg-black/[0.03]
+              px-7
+              py-3
+              text-sm
+              font-semibold
+              text-neutral-800
+              transition
+              duration-300
+              hover:border-neutral-400
+              hover:bg-black/[0.06]
+              dark:border-white/15
+              dark:bg-white/[0.03]
+              dark:text-white
+              dark:hover:border-white/30
+              dark:hover:bg-white/[0.07]
+              sm:text-base
+            "
+          >
+            View Resume
+          </a>
         </div>
 
         <div
@@ -161,15 +206,21 @@ export default function Hero() {
               justify-center
               rounded-full
               border
-              border-white/10
-              bg-white/[0.02]
-              text-neutral-400
+              border-neutral-300/80
+              bg-black/[0.02]
+              text-neutral-600
               transition
               duration-300
               hover:-translate-y-0.5
-              hover:border-white/25
-              hover:bg-white/[0.05]
-              hover:text-white
+              hover:border-neutral-400
+              hover:bg-black/[0.05]
+              hover:text-neutral-900
+              dark:border-white/10
+              dark:bg-white/[0.02]
+              dark:text-neutral-400
+              dark:hover:border-white/25
+              dark:hover:bg-white/[0.05]
+              dark:hover:text-white
             "
           >
             <FaGithub size={19} />
@@ -188,38 +239,83 @@ export default function Hero() {
               justify-center
               rounded-full
               border
-              border-white/10
-              bg-white/[0.02]
-              text-neutral-400
+              border-neutral-300/80
+              bg-black/[0.02]
+              text-neutral-600
               transition
               duration-300
               hover:-translate-y-0.5
-              hover:border-white/25
-              hover:bg-white/[0.05]
-              hover:text-white
+              hover:border-neutral-400
+              hover:bg-black/[0.05]
+              hover:text-neutral-900
+              dark:border-white/10
+              dark:bg-white/[0.02]
+              dark:text-neutral-400
+              dark:hover:border-white/25
+              dark:hover:bg-white/[0.05]
+              dark:hover:text-white
             "
           >
             <FaLinkedin size={19} />
           </a>
         </div>
 
-        <a
-          href="#about"
-          aria-label="Scroll to about section"
-          className="
-            absolute
-            bottom-24
-            left-1/2
-            hidden
-            -translate-x-1/2
-            text-neutral-600
-            transition
-            hover:text-neutral-300
-            md:block
-          "
-        >
-          <ArrowDown size={22} />
-        </a>
+        {/* Scroll Down Navigation Indicator */}
+        <div className="mt-10 flex justify-center">
+          <a
+            href="#about"
+            aria-label="Scroll down to About section"
+            onClick={(e) => {
+              e.preventDefault();
+              const aboutSection = document.getElementById("about");
+              if (aboutSection) {
+                aboutSection.scrollIntoView({ behavior: "smooth" });
+              }
+            }}
+            className="
+              group
+              flex
+              flex-col
+              items-center
+              gap-2
+              text-neutral-400
+              transition-all
+              duration-300
+              hover:text-neutral-900
+              dark:text-neutral-500
+              dark:hover:text-white
+            "
+          >
+            {/* <span className="text-[11px] font-medium tracking-[0.2em] uppercase opacity-75 transition-opacity group-hover:opacity-100">
+              Scroll Down
+            </span>
+            <div
+              className="
+                flex
+                h-9
+                w-9
+                items-center
+                justify-center
+                rounded-full
+                border
+                border-neutral-300/80
+                bg-black/[0.02]
+                shadow-sm
+                transition-all
+                duration-300
+                group-hover:border-neutral-400
+                group-hover:bg-black/[0.05]
+                group-hover:translate-y-1
+                dark:border-white/10
+                dark:bg-white/[0.02]
+                dark:group-hover:border-white/25
+                dark:group-hover:bg-white/[0.05]
+              "
+            >
+              <ArrowDown size={17} className="animate-bounce" />
+            </div> */}
+          </a>
+        </div>
 
       </div>
     </section>

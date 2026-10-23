@@ -2,6 +2,7 @@ import { Routes, Route } from "react-router-dom";
 
 import AppleDock from "./components/AppleDock";
 import PortfolioBackground from "./components/ui/background-snippets";
+import { ThemeToggle } from "./components/ThemeToggle";
 
 import Hero from "./sections/Hero";
 import About from "./sections/About";
@@ -12,13 +13,24 @@ import Contact from "./sections/Contact";
 
 import ContactForm from "./pages/ContactForm";
 import BookCall from "./pages/BookCall";
+import Explore from "./pages/Explore";
 
+function Layout({ children, showDock = false }) {
+  return (
+    <div className="relative min-h-screen text-[var(--text-primary)] transition-colors duration-300">
+      <PortfolioBackground />
+      <div className="fixed top-5 right-5 z-50">
+        <ThemeToggle />
+      </div>
+      {children}
+      {showDock && <AppleDock />}
+    </div>
+  );
+}
 
 function Portfolio() {
   return (
-    <>
-      <PortfolioBackground />
-
+    <Layout showDock={true}>
       <main>
         <Hero />
         <About />
@@ -27,12 +39,9 @@ function Portfolio() {
         <Projects />
         <Contact />
       </main>
-
-      <AppleDock />
-    </>
+    </Layout>
   );
 }
-
 
 function App() {
   return (
@@ -43,27 +52,33 @@ function App() {
       />
 
       <Route
+        path="/explore"
+        element={
+          <Layout showDock={false}>
+            <Explore />
+          </Layout>
+        }
+      />
+
+      <Route
         path="/contact-me"
         element={
-          <>
-            <PortfolioBackground />
+          <Layout showDock={false}>
             <ContactForm />
-          </>
+          </Layout>
         }
       />
 
       <Route
         path="/book-call"
         element={
-          <>
-            <PortfolioBackground />
+          <Layout showDock={false}>
             <BookCall />
-          </>
+          </Layout>
         }
       />
     </Routes>
   );
 }
-
 
 export default App;

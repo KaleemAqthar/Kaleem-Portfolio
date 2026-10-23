@@ -7,26 +7,26 @@ import {
 } from "lucide-react";
 
 const cards = [
- {
-  icon: Code2,
-  title: "Full Stack Development",
-  description:
-    "Building responsive, user-focused interfaces and scalable backend systems with modern technologies, REST APIs, and efficient database integration.",
-},
+  {
+    icon: Code2,
+    title: "Full Stack Development",
+    description:
+      "Building responsive, user-focused interfaces and scalable backend systems with modern technologies, REST APIs, and efficient database integration.",
+  },
 
- {
-  icon: Database,
-  title: "Backend & Database",
-  description:
-    "Developing secure REST APIs, authentication systems, and scalable backend solutions with efficient MySQL database integration.",
-},
+  {
+    icon: Database,
+    title: "Backend & Database",
+    description:
+      "Developing secure REST APIs, authentication systems, and scalable backend solutions with efficient MySQL database integration.",
+  },
 
-{
-  icon: BrainCircuit,
-  title: "Artificial Intelligence",
-  description:
-    "Building intelligent applications using machine learning, computer vision, and AI-driven solutions for real-world problems.",
-},
+  {
+    icon: BrainCircuit,
+    title: "AI & Generative AI",
+    description:
+      "Developing intelligent applications using Generative AI, LLM integration, prompt engineering, RAG, embeddings, and computer vision to solve real-world problems.",
+  },
 ];
 
 export default function About() {
@@ -41,15 +41,15 @@ export default function About() {
         <div className="mb-14 text-center">
           <div className="section-divider">
 
-  <div className="section-divider-line" />
+            <div className="section-divider-line" />
 
-  <span className="section-divider-label">
-    About Me
-  </span>
+            <span className="section-divider-label">
+              About Me
+            </span>
 
-  <div className="section-divider-line" />
+            <div className="section-divider-line" />
 
-</div>
+          </div>
           <h2
             className="
               mt-7
@@ -73,11 +73,11 @@ export default function About() {
             text-center
             text-lg
             leading-8
-            text-neutral-400
+            text-neutral-600
+            dark:text-neutral-400
           "
         >
-         I'm a Computer Science Engineering graduate specializing in Artificial Intelligence, with hands-on training in Python Full Stack Development at Codegnan IT Solutions. I have experience building end-to-end web applications using Python, Flask, React.js, JavaScript, MySQL, and REST APIs. I enjoy working across frontend, backend, and database technologies to transform ideas into scalable, functional, and user-friendly software solutions.
-
+          I'm a Computer Science Engineering graduate specializing in Artificial Intelligence, with hands-on training in Python Full Stack Development and Generative AI at Codegnan IT Solutions. I build end-to-end web applications and AI-powered solutions using Python, Flask, React.js, JavaScript, MySQL, REST APIs, LLMs, prompt engineering, and Retrieval-Augmented Generation (RAG). I enjoy turning ideas into scalable, intelligent, and user-friendly applications by combining full-stack development with practical AI capabilities.
         </p>
 
         <div
@@ -98,13 +98,20 @@ export default function About() {
                 className="
                   rounded-3xl
                   border
-                  border-white/10
-                  bg-[#111111]/60
+                  border-neutral-200/80
+                  bg-white/80
                   p-7
+                  shadow-sm
+                  backdrop-blur-md
                   transition
                   duration-300
                   hover:-translate-y-1
-                  hover:border-white/20
+                  hover:border-neutral-300
+                  hover:shadow-md
+                  dark:border-white/10
+                  dark:bg-[#111111]/60
+                  dark:shadow-none
+                  dark:hover:border-white/20
                 "
               >
                 <div
@@ -117,18 +124,22 @@ export default function About() {
                     justify-center
                     rounded-xl
                     border
-                    border-white/10
-                    bg-white/[0.04]
+                    border-neutral-200/80
+                    bg-black/[0.03]
+                    text-neutral-800
+                    dark:border-white/10
+                    dark:bg-white/[0.04]
+                    dark:text-white
                   "
                 >
                   <Icon size={22} />
                 </div>
 
-                <h3 className="text-xl font-semibold">
+                <h3 className="text-xl font-semibold text-neutral-900 dark:text-white">
                   {card.title}
                 </h3>
 
-                <p className="mt-3 leading-7 text-neutral-400">
+                <p className="mt-3 leading-7 text-neutral-600 dark:text-neutral-400">
                   {card.description}
                 </p>
               </div>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="ska-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#020617" />
+    </linearGradient>
+    <linearGradient id="ska-border" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="50%" stop-color="#818cf8" />
+      <stop offset="100%" stop-color="#c084fc" />
+    </linearGradient>
+    <linearGradient id="ska-text" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#e2e8f0" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background container -->
+  <rect width="128" height="128" rx="32" fill="url(#ska-bg)" />
+  <rect x="3" y="3" width="122" height="122" rx="29" fill="none" stroke="url(#ska-border)" stroke-width="3" stroke-opacity="0.8" />
+
+  <!-- SKA Monogram -->
+  <text
+    x="64"
+    y="78"
+    font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Poppins', sans-serif"
+    font-size="44"
+    font-weight="900"
+    fill="url(#ska-text)"
+    text-anchor="middle"
+    letter-spacing="-1"
+  >
+    SKA
+  </text>
+</svg>
