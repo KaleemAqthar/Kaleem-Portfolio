@@ -4,8 +4,6 @@ import {
   FaLinkedin,
 } from "react-icons/fa";
 
-import { GridPattern } from "@/components/ui/grid-pattern";
-
 export default function Hero() {
   return (
     <section
@@ -23,38 +21,6 @@ export default function Hero() {
         isolate
       "
     >
-      {/* Hero-specific subtle grid layer with soft radial mask and highlighted squares */}
-      <GridPattern
-        width={40}
-        height={40}
-        x={-1}
-        y={-1}
-        strokeDasharray="0"
-        squares={[
-          [4, 3],
-          [5, 1],
-          [8, 2],
-          [6, 6],
-          [10, 5],
-          [13, 3],
-          [15, 7],
-          [3, 8],
-          [11, 9],
-        ]}
-        className="
-          pointer-events-none
-          absolute
-          inset-0
-          h-full
-          w-full
-          stroke-neutral-300/70
-          fill-neutral-400/10
-          dark:stroke-white/[0.12]
-          dark:fill-white/[0.04]
-          [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_75%)]
-          [-webkit-mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_75%)]
-        "
-      />
 
       <div className="relative z-10 mx-auto max-w-5xl text-center">
 
@@ -98,7 +64,7 @@ export default function Hero() {
             md:text-3xl
           "
         >
-          Python Full Stack Developer
+          Python Full Stack Developer & AI Engineer
         </h2>
 
         <p
@@ -116,9 +82,7 @@ export default function Hero() {
             md:leading-8
           "
         >
-          I build modern web applications with React, Python,
-          Flask, MySQL and REST APIs, focusing on clean interfaces,
-          reliable backend systems and practical user experiences.
+          I build modern web applications and AI-powered solutions using React, Python, Flask, MySQL, and REST APIs. With expertise in Generative AI, API integration, prompt engineering, LLMs, and Retrieval-Augmented Generation (RAG), I create scalable applications that combine clean interfaces, reliable backend systems, and intelligent, context-aware experiences.
         </p>
 
         <div

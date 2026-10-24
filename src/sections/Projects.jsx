@@ -218,14 +218,22 @@ export default function Projects() {
                   flex-col
                   rounded-3xl
                   border
-                  border-white/10
-                  bg-[#111111]/70
+                  border-neutral-200/80
+                  bg-white/85
+                  text-neutral-900
                   p-7
+                  shadow-sm
                   transition
                   duration-300
                   hover:-translate-y-1
-                  hover:border-white/20
-                  hover:bg-[#141414]
+                  hover:border-purple-500/40
+                  hover:shadow-md
+                  dark:border-[#262626]
+                  dark:bg-[#121212]/80
+                  dark:text-white
+                  dark:shadow-none
+                  dark:hover:border-purple-500/40
+                  dark:hover:bg-[#181818]
                 "
               >
 
@@ -244,6 +252,8 @@ export default function Projects() {
                       text-xl
                       font-semibold
                       leading-snug
+                      text-neutral-900
+                      dark:text-white
                       md:text-2xl
                     "
                   >
@@ -256,12 +266,14 @@ export default function Projects() {
                     }
                     target="_blank"
                     rel="noreferrer"
+                    aria-label={`Open live demo of ${project.title}`}
                   >
                     <ArrowUpRight
                       className="
-                        text-neutral-500
+                        text-neutral-400
                         transition
-                        group-hover:text-white
+                        group-hover:text-purple-600
+                        dark:group-hover:text-purple-400
                       "
                       size={24}
                     />
@@ -269,7 +281,7 @@ export default function Projects() {
 
                 </div>
 
-                <p className="mt-2 text-lg text-neutral-500">
+                <p className="mt-2 text-lg text-neutral-500 dark:text-neutral-400">
                   {project.year}
                 </p>
 
@@ -277,7 +289,8 @@ export default function Projects() {
                   className="
                     mt-6
                     leading-7
-                    text-neutral-400
+                    text-neutral-600
+                    dark:text-neutral-300
                   "
                 >
                   {
@@ -286,8 +299,8 @@ export default function Projects() {
                 </p>
 
                 {project.note && (
-                  <p className="mt-3.5 flex items-center gap-2 text-xs sm:text-sm font-medium text-red-500 dark:text-red-400">
-                    <span className="inline-flex items-center px-1.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wider rounded border border-red-500/30 bg-red-500/10">
+                  <p className="mt-3.5 flex items-center gap-2 text-xs sm:text-sm font-medium text-amber-600 dark:text-amber-400">
+                    <span className="inline-flex items-center px-1.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wider rounded border border-amber-500/30 bg-amber-500/10">
                       Note
                     </span>
                     <span>{project.note}</span>
@@ -307,12 +320,16 @@ export default function Projects() {
                           className="
                             rounded-xl
                             border
-                            border-white/10
+                            border-neutral-200/80
+                            bg-neutral-100/70
                             px-3
                             py-1.5
                             text-sm
                             font-medium
-                            text-neutral-300
+                            text-neutral-700
+                            dark:border-white/10
+                            dark:bg-white/[0.04]
+                            dark:text-neutral-300
                           "
                         >
                           {
@@ -328,14 +345,40 @@ export default function Projects() {
                     className="
                       mt-5
                       flex
+                      flex-wrap
                       gap-3
                     "
                   >
 
+                    {project.live !== "#" && (
+                      <a
+                        href={project.live}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="
+                          inline-flex
+                          items-center
+                          gap-2
+                          rounded-xl
+                          bg-purple-600
+                          hover:bg-purple-700
+                          px-4.5
+                          py-2.5
+                          text-sm
+                          font-semibold
+                          text-white
+                          shadow-sm
+                          transition
+                          hover:shadow-purple-500/25
+                        "
+                      >
+                        <span>Live Demo</span>
+                        <ArrowUpRight size={16} />
+                      </a>
+                    )}
+
                     <a
-                      href={
-                        project.github
-                      }
+                      href={project.github}
                       target="_blank"
                       rel="noreferrer"
                       className="
@@ -343,68 +386,32 @@ export default function Projects() {
                         items-center
                         gap-2
                         rounded-xl
-                        bg-black
-                        px-4
-                        py-2
+                        border
+                        border-neutral-300/80
+                        bg-neutral-100/80
+                        hover:bg-neutral-200/80
+                        text-neutral-800
+                        dark:border-white/10
+                        dark:bg-white/[0.05]
+                        dark:hover:bg-white/10
+                        dark:text-neutral-200
+                        px-4.5
+                        py-2.5
                         text-sm
                         font-semibold
-                        text-white
                         transition
-                        hover:bg-neutral-800
                       "
                     >
-
-                      <FaGithub
-                        size={17}
-                      />
-
-                      GitHub
-
+                      <FaGithub size={17} />
+                      <span>GitHub</span>
                     </a>
-
-                    {project.live !==
-                      "#" && (
-                        <a
-                          href={
-                            project.live
-                          }
-                          target="_blank"
-                          rel="noreferrer"
-                          className="
-                          inline-flex
-                          items-center
-                          gap-2
-                          rounded-xl
-                          border
-                          border-white/10
-                          px-4
-                          py-2
-                          text-sm
-                          font-semibold
-                          transition
-                          hover:bg-white/10
-                        "
-                        >
-                          Live Demo
-
-                          <ArrowUpRight
-                            size={16}
-                          />
-                        </a>
-                      )}
-
                   </div>
-
                 </div>
-
               </article>
             )
           )}
-
         </div>
-
       </div>
-
     </section>
   );
 }

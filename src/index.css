@@ -2,7 +2,7 @@
    GOOGLE FONT + TAILWIND
 ========================================================= */
 
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap");
 
 @import "tailwindcss";
 
@@ -14,22 +14,36 @@
 ========================================================= */
 
 :root {
+  /* Surfaces (Light Theme) */
   --bg: #f8fafc;
   --bg-secondary: #f1f5f9;
+  --bg-elevated: #ffffff;
+  --card: rgba(255, 255, 255, 0.92);
+  --card-hover: #ffffff;
 
-  --card: rgba(255, 255, 255, 0.88);
-  --card-hover: rgba(255, 255, 255, 0.98);
+  /* Text Colors (Light Theme) */
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
 
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
+  /* Borders & Dividers (Light Theme) */
+  --border: #e2e8f0;
+  --border-hover: #cbd5e1;
 
-  --border: rgba(0, 0, 0, 0.08);
-  --border-hover: rgba(0, 0, 0, 0.16);
+  /* Brand / Accent Tokens (Light Theme) */
+  --accent: #7c3aed;
+  --accent-hover: #6d28d9;
+  --accent-subtle: rgba(124, 58, 237, 0.08);
+  --accent-border: rgba(124, 58, 237, 0.25);
+  --accent-ring: rgba(124, 58, 237, 0.2);
+
+  /* Page Grid Background Tokens (Light Theme) */
+  --page-background: #f8fafc;
+  --grid-line: rgba(0, 0, 0, 0.05);
 
   --container: 1120px;
 
-  font-family: "Poppins", sans-serif;
+  font-family: "Inter", "Poppins", sans-serif;
 
   font-synthesis: none;
 
@@ -42,19 +56,34 @@
 .dark,
 html.dark,
 [data-theme="dark"] {
-  --bg: #0d0d0d;
-  --bg-secondary: #111111;
+  /* Surfaces (Dark Theme - Near-Black Base, Zero Blue Tint) */
+  --bg: #0b0b0b;
+  --bg-secondary: #121212;
+  --bg-elevated: #161616;
+  --card: rgba(18, 18, 18, 0.85);
+  --card-hover: rgba(26, 26, 26, 0.95);
 
-  --card: rgba(17, 17, 17, 0.82);
-  --card-hover: rgba(21, 21, 21, 0.95);
-
+  /* Text Colors (Dark Theme) */
   --text-primary: #f5f5f5;
-  --text-secondary: #999999;
-  --text-muted: #777777;
+  --text-secondary: #a3a3a3;
+  --text-muted: #737373;
 
-  --border: rgba(255, 255, 255, 0.08);
-  --border-hover: rgba(255, 255, 255, 0.16);
+  /* Borders & Dividers (Dark Theme) */
+  --border: #262626;
+  --border-hover: rgba(255, 255, 255, 0.18);
+
+  /* Brand / Accent Tokens (Dark Theme) */
+  --accent: #8b5cf6;
+  --accent-hover: #a78bfa;
+  --accent-subtle: rgba(139, 92, 246, 0.15);
+  --accent-border: rgba(139, 92, 246, 0.35);
+  --accent-ring: rgba(139, 92, 246, 0.25);
+
+  /* Page Grid Background Tokens (Dark Theme - Matching Reference Screenshot) */
+  --page-background: #0b0b0b;
+  --grid-line: #262626;
 }
+
 
 
 /* =========================================================
@@ -173,13 +202,36 @@ img {
 
 
 /* =========================================================
-   BACKGROUND GRID
-   (Disabled pseudo-elements; replaced by SiteGridBackground & GridPattern)
+   BACKGROUND GRID: Shared crisp square grid across portfolio
 ========================================================= */
 
 body::before,
 body::after {
   display: none !important;
+}
+
+.site-grid-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  z-index: -10;
+  background-color: var(--page-background);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 36px 36px;
+  background-position: center top;
+  transition: background-color 0.25s ease;
+}
+
+.chat-grid-bg {
+  background-color: var(--page-background);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: center top;
 }
 
 
@@ -4153,4 +4205,22 @@ section > div {
 
     transition: none;
   }
+}
+
+/* =========================================================
+   PREMIUM CHAT INTERFACE SCROLLBAR
+========================================================= */
+
+.chat-feed-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.chat-feed-scroll::-webkit-scrollbar-track {
+  background: rgba(17, 24, 39, 0.5);
+}
+.chat-feed-scroll::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.3);
+  border-radius: 9999px;
+}
+.chat-feed-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 92, 246, 0.6);
 }

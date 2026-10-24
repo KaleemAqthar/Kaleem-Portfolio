@@ -3,6 +3,7 @@ import { Routes, Route } from "react-router-dom";
 import AppleDock from "./components/AppleDock";
 import PortfolioBackground from "./components/ui/background-snippets";
 import { ThemeToggle } from "./components/ThemeToggle";
+import FloatingAIRobot from "./components/ai-assistant/FloatingAIRobot";
 
 import Hero from "./sections/Hero";
 import About from "./sections/About";
@@ -24,6 +25,7 @@ function Layout({ children, showDock = false }) {
       </div>
       {children}
       {showDock && <AppleDock />}
+      <FloatingAIRobot />
     </div>
   );
 }
