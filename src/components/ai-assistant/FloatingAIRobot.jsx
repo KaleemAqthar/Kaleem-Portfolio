@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import AIRobotGraphic from "./AIRobotGraphic";
 import RotatingRobotGreeting from "./RotatingRobotGreeting";
 import AIChatPanel from "./AIChatPanel";
+import "./chat-widget.css";
 
 /**
  * FloatingAIRobot.jsx
@@ -16,7 +17,7 @@ export default function FloatingAIRobot() {
   const [isHovered, setIsHovered] = useState(false);
 
   return (
-    <>
+    <div className="ai-chat-widget">
       {/* Floating Widget Container in Bottom-Right */}
       <aside
         className={`
@@ -52,6 +53,7 @@ export default function FloatingAIRobot() {
           whileHover={{ scale: 1.08 }}
           whileTap={{ scale: 0.94 }}
           className="
+            launcher-btn
             relative
             group
             cursor-pointer
@@ -59,7 +61,7 @@ export default function FloatingAIRobot() {
             rounded-full
             focus-visible:outline-none
             focus-visible:ring-2
-            focus-visible:ring-purple-500
+            focus-visible:ring-white
             focus-visible:ring-offset-2
             focus-visible:ring-offset-neutral-900
             transition-shadow
@@ -77,8 +79,8 @@ export default function FloatingAIRobot() {
 
           {/* Active Status Beacon */}
           <span className="absolute bottom-2 right-2 flex h-3.5 w-3.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-white dark:border-neutral-900" />
+            <span className="beacon-ping animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" />
+            <span className="beacon-dot relative inline-flex rounded-full h-3.5 w-3.5 border-2" />
           </span>
         </motion.button>
       </aside>
@@ -88,6 +90,6 @@ export default function FloatingAIRobot() {
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
       />
-    </>
+    </div>
   );
 }

@@ -1,0 +1,220 @@
+{
+  "full_name": "Somapalyam Kaleem Aqthar (Kaleem Aqthar)",
+  "date_of_birth": null,
+  "title": "Python Full Stack Developer & AI Engineer",
+  "education": {
+    "degree": "Bachelor of Technology in Computer Science and Engineering",
+    "specialization": "Artificial Intelligence",
+    "status": "Graduate / Entry-Level Engineer",
+    "summary": "Computer Science Engineering graduate specializing in Artificial Intelligence, with hands-on full-stack training in Python, Flask, React.js, and Generative AI."
+  },
+  "summary": "Python Full Stack Developer & AI Engineer specializing in end-to-end web applications and Generative AI workflows. Demonstrated expertise building production-ready platforms including Shopii (React, Flask, MySQL, Razorpay, AWS EC2) and the AI Resume Screener & Career Advisor (Streamlit, Gemini API, RAG, Sentence Transformers, FAISS). Holds verified certifications from Meta (Advanced React, React Basics, JavaScript) and Codegnan IT Solutions (Python, SQL, Frontend, Flask).",
+  "skills": {
+    "backend": [
+      "Python 3",
+      "Flask",
+      "RESTful APIs",
+      "MySQL",
+      "Django (Foundational)"
+    ],
+    "frontend": [
+      "React.js",
+      "JavaScript (ES6+)",
+      "HTML5",
+      "CSS3",
+      "Bootstrap",
+      "Tailwind CSS",
+      "Redux Toolkit"
+    ],
+    "generative_ai": [
+      "Google Gemini API",
+      "Prompt Engineering",
+      "Structured JSON Outputs",
+      "Retrieval-Augmented Generation (RAG)",
+      "Sentence Transformers",
+      "Text Embeddings",
+      "FAISS Vector Search",
+      "Streamlit",
+      "PyPDF"
+    ],
+    "database": [
+      "MySQL",
+      "Relational Schema Design",
+      "Complex Queries & JOINs",
+      "Indexing & Data Integrity"
+    ],
+    "tools_and_cloud": [
+      "Git",
+      "GitHub",
+      "AWS EC2",
+      "Gunicorn",
+      "Nginx",
+      "Vercel",
+      "Netlify"
+    ]
+  },
+  "projects": [
+    {
+      "name": "Shopii – Full Stack E-Commerce Platform",
+      "description": "A production-ready full-stack e-commerce web platform with secure user authentication, email OTP verification, product catalog filtering, cart management, Razorpay payment gateway integration, order tracking, and dynamic PDF invoice generation.",
+      "stack": [
+        "React.js",
+        "Python",
+        "Flask",
+        "MySQL",
+        "REST APIs",
+        "Razorpay",
+        "AWS EC2",
+        "Vercel",
+        "Gunicorn",
+        "Nginx"
+      ],
+      "features": [
+        "React.js client connected to Python Flask REST API backend",
+        "Relational database design and CRUD operations in MySQL",
+        "Secure user authentication with email OTP verification",
+        "Razorpay payment gateway integration with dynamic checkout",
+        "Automated PDF invoice generation and email notifications",
+        "Deployed frontend on Vercel and backend on AWS EC2 with Gunicorn & Nginx"
+      ],
+      "live_url": "https://shopii-m.vercel.app",
+      "github_url": "https://github.com/KaleemAqthar/shopii_frontend"
+    },
+    {
+      "name": "AI Resume Screener & Career Advisor",
+      "description": "A Generative AI-powered application that extracts text from resumes in PDF format, evaluates them against job descriptions using Google Gemini API to return structured compatibility scores, matching/missing skills, and candidate strengths. Includes a RAG-based Career Advisor using Sentence Transformers and FAISS vector search.",
+      "stack": [
+        "Python",
+        "Streamlit",
+        "Google Gemini API",
+        "Prompt Engineering",
+        "RAG",
+        "Sentence Transformers",
+        "FAISS Vector Search",
+        "PyPDF",
+        "LangChain"
+      ],
+      "features": [
+        "PDF text extraction and structured parsing via PyPDF",
+        "Google Gemini API integration with structured JSON schema outputs",
+        "Automated compatibility fit score, matching and missing skills breakdown",
+        "Document-grounded RAG Career Advisor with Sentence Transformers & FAISS",
+        "Deployed live on Streamlit Cloud"
+      ],
+      "live_url": "https://ai-resume-screener-career-advisor.streamlit.app/",
+      "github_url": "https://github.com/KaleemAqthar/AI-Resume-Screener-career-advisor"
+    },
+    {
+      "name": "EasyRental – Property Rental Web Application",
+      "description": "A responsive property rental web application enabling users to browse, search, and filter property listings with favorites, protected routes, and complete CRUD functionality.",
+      "stack": [
+        "React.js",
+        "JavaScript",
+        "Redux Toolkit",
+        "React Router",
+        "Axios",
+        "Netlify"
+      ],
+      "features": [
+        "Client-side state management using Redux Toolkit",
+        "Interactive property search, filtering, and favorites",
+        "Protected routes and complete CRUD operations",
+        "Deployed live on Netlify"
+      ],
+      "live_url": "https://easyrentalkaleem.netlify.app/",
+      "github_url": "https://github.com/KaleemAqthar/Easyrental-frontend-"
+    },
+    {
+      "name": "Notes Management System",
+      "description": "A Flask-based notes and document management web application supporting note CRUD, file uploads, document previews, secure authentication, and password recovery.",
+      "stack": [
+        "Python",
+        "Flask",
+        "MySQL",
+        "HTML5",
+        "CSS3",
+        "JavaScript"
+      ],
+      "features": [
+        "Python Flask server-side architecture",
+        "File upload handling, previews, and database persistence in MySQL",
+        "User authentication and password recovery workflows"
+      ],
+      "live_url": "https://github.com/KaleemAqthar/Simple-Notes-Mnanagement-Sysytem.git",
+      "github_url": "https://github.com/KaleemAqthar/Simple-Notes-Mnanagement-Sysytem.git"
+    }
+  ],
+  "experience": [
+    {
+      "role": "Python Full Stack Developer Trainee",
+      "organization": "Codegnan IT Solutions",
+      "location": "Vijayawada, Andhra Pradesh",
+      "period": "April 2026 – August 2026",
+      "type": "Full-Time Technical Training",
+      "description": "Intensive hands-on technical training curriculum covering client-side engineering, Python server-side architecture, relational database management, and REST APIs. (Accurately represented as professional training, not multi-year salaried employment).",
+      "responsibilities": [
+        "Developed full-stack web applications using Python, Flask, React.js, JavaScript, HTML, CSS, and MySQL.",
+        "Built and integrated REST APIs for reliable communication between frontend applications and backend services.",
+        "Implemented secure user authentication, database CRUD operations, and responsive web interfaces.",
+        "Utilized Git and GitHub for version control, branching, and code management."
+      ]
+    }
+  ],
+  "certifications": [
+    {
+      "title": "Python Programming",
+      "organization": "Codegnan IT Solutions",
+      "issue_date": "10 July 2026",
+      "verification_url": "/Python_Certificate.pdf"
+    },
+    {
+      "title": "SQL & Database Management",
+      "organization": "Codegnan IT Solutions",
+      "issue_date": "10 July 2026",
+      "verification_url": "/sql_certificate.pdf"
+    },
+    {
+      "title": "Frontend Development",
+      "organization": "Codegnan IT Solutions",
+      "issue_date": "10 July 2026",
+      "verification_url": "/frontend_development.pdf"
+    },
+    {
+      "title": "Flask & Backend Development",
+      "organization": "Codegnan IT Solutions",
+      "issue_date": "7 September 2026",
+      "verification_url": "/Flask_Certificate.pdf"
+    },
+    {
+      "title": "Programming with JavaScript",
+      "organization": "Meta via Coursera",
+      "issue_date": "6 October 2025",
+      "verification_url": "https://www.coursera.org/account/accomplishments/verify/61VWW38546U1"
+    },
+    {
+      "title": "React Basics",
+      "organization": "Meta via Coursera",
+      "issue_date": "12 October 2025",
+      "verification_url": "https://www.coursera.org/account/accomplishments/verify/R3BPCUBJGTN7"
+    },
+    {
+      "title": "Advanced React",
+      "organization": "Meta via Coursera",
+      "issue_date": "23 October 2025",
+      "verification_url": "https://www.coursera.org/account/accomplishments/verify/YR0M45H9O8QO"
+    },
+    {
+      "title": "Python Basics Assessment",
+      "organization": "HackerRank",
+      "issue_date": "Verified Skill",
+      "verification_url": "https://www.hackerrank.com/certificates/iframe/dd336d1f0f72"
+    }
+  ],
+  "contact": {
+    "email": "somapalyamkaleemaqthar@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/kaleem-aqthar-0230562b0/",
+    "github": "https://github.com/KaleemAqthar",
+    "portfolio": "https://kaleemaqthar.vercel.app"
+  },
+  "resume_url": "/Kaleem_Aqthar_Resume.pdf"
+}

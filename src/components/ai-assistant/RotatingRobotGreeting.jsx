@@ -71,40 +71,33 @@ export default function RotatingRobotGreeting({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.96 }}
             transition={{ duration: 0.3, ease: "easeOut" }}
-            className="
+          className="
+              greeting-bubble
               relative
               max-w-[210px]
               sm:max-w-[250px]
               rounded-2xl
-              border
-              border-purple-500/25
-              dark:border-purple-500/30
-              bg-white/95
-              dark:bg-[#111827]/95
               px-3.5
               py-2
               text-xs
               sm:text-[13px]
               font-medium
               leading-snug
-              text-neutral-800
-              dark:text-gray-200
               shadow-lg
-              dark:shadow-[0_8px_25px_rgba(0,0,0,0.5)]
               backdrop-blur-md
-              hover:border-purple-500/60
               transition-colors
               duration-200
             "
           >
             <div className="flex items-center gap-2">
-              <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 flex-shrink-0 animate-pulse" />
+              <Sparkles className="greeting-icon w-3.5 h-3.5 flex-shrink-0 animate-pulse" />
               <span className="truncate">{GREETINGS[currentIndex]}</span>
             </div>
 
-            {/* Speech bubble pointer / triangle pointing towards the robot on the right */}
+            {/* Speech bubble pointer / triangle pointing towards the robot */}
             <div
               className="
+                greeting-bubble-tail
                 absolute
                 -right-1.5
                 top-1/2
@@ -114,10 +107,6 @@ export default function RotatingRobotGreeting({
                 rotate-45
                 border-r
                 border-t
-                border-purple-500/25
-                dark:border-purple-500/30
-                bg-white
-                dark:bg-[#111827]
               "
               aria-hidden="true"
             />

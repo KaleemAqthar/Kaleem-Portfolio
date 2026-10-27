@@ -23,37 +23,40 @@ import EvidenceCard from "./EvidenceCard";
 import JobAnalysisCard from "./JobAnalysisCard";
 import JobDescriptionAnalyzer from "./JobDescriptionAnalyzer";
 import MarkdownRenderer from "./MarkdownRenderer";
-import { sendChatMessage, sendJobAnalysis } from "../../utils/aiEngine";
+import { sendChatMessageStream, sendChatMessage, sendJobAnalysis } from "../../utils/aiEngine";
 
-// Recruiter suggested prompts matching design system
-const SUGGESTED_PROMPTS = [
+// Requested Quick-Reply Pills: Projects, Tech Stack, Experience, Job Fit Analysis, Download Resume
+const QUICK_REPLY_PILLS = [
   {
-    label: "AI & LLM Projects",
-    query: "Tell me about Kaleem's AI and LLM projects.",
-    icon: <Sparkles className="w-3 h-3 text-purple-600 dark:text-purple-400" />,
+    label: "Projects",
+    query: "Tell me about your projects and what you've built.",
+    icon: <Briefcase className="w-3 h-3" />,
   },
   {
-    label: "Backend Expertise",
-    query: "What are Kaleem's backend development and database skills?",
-    icon: <Code className="w-3 h-3 text-purple-600 dark:text-purple-400" />,
+    label: "Tech Stack",
+    query: "What is your tech stack and technical skills?",
+    icon: <Code className="w-3 h-3" />,
   },
   {
-    label: "Shopii Project",
-    query: "Tell me about his full-stack e-commerce project Shopii.",
-    icon: <ShoppingCart className="w-3 h-3 text-purple-600 dark:text-purple-400" />,
+    label: "Experience",
+    query: "Tell me about your work experience and training.",
+    icon: <Award className="w-3 h-3" />,
   },
   {
-    label: "Certifications",
-    query: "Show me Kaleem's verified certifications.",
-    icon: <Award className="w-3 h-3 text-purple-600 dark:text-purple-400" />,
-  },
-  {
-    label: "Analyze Job Description",
+    label: "Job Fit Analysis",
     query: "Analyze a job description",
     isAction: true,
-    icon: <Briefcase className="w-3 h-3 text-purple-600 dark:text-purple-400" />,
+    icon: <Sparkles className="w-3 h-3" />,
+  },
+  {
+    label: "Download Resume",
+    query: "Where can I download Kaleem's resume?",
+    icon: <Paperclip className="w-3 h-3" />,
   },
 ];
+
+const SUGGESTED_PROMPTS = QUICK_REPLY_PILLS;
+
 
 // Concise, inviting initial greeting that does not overwhelm the viewport
 const INITIAL_WELCOME = {
@@ -75,6 +78,7 @@ export default function AIChatPanel({
   const [showJobAnalyzer, setShowJobAnalyzer] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [showPromptsStrip, setShowPromptsStrip] = useState(false);
+  const [showScrollBottom, setShowScrollBottom] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
 
   const conversationContainerRef = useRef(null);
@@ -92,16 +96,24 @@ export default function AIChatPanel({
     }, 2800);
   };
 
-  // Detect manual scroll
+  // Detect manual scroll and update scroll-to-bottom visibility
   const handleScroll = () => {
     if (!conversationContainerRef.current) return;
     const { scrollTop, scrollHeight, clientHeight } = conversationContainerRef.current;
-    isUserScrolledUp.current = scrollHeight - (scrollTop + clientHeight) > 80;
+    const distanceToBottom = scrollHeight - (scrollTop + clientHeight);
+    const scrolledUp = distanceToBottom > 80;
+    isUserScrolledUp.current = scrolledUp;
+    setShowScrollBottom(scrolledUp);
   };
 
-  // Auto-scroll
+  // Auto-scroll helper
   const scrollToBottom = (force = false) => {
+    if (!conversationContainerRef.current) return;
     if (force || !isUserScrolledUp.current) {
+      if (force) {
+        isUserScrolledUp.current = false;
+        setShowScrollBottom(false);
+      }
       messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }
   };
@@ -116,8 +128,11 @@ export default function AIChatPanel({
   }, [isOpen]);
 
   useEffect(() => {
-    scrollToBottom();
-  }, [messages, isLoading, showJobAnalyzer, showPromptsStrip]);
+    // Only auto-scroll if user is already near bottom (not scrolled up)
+    if (!isUserScrolledUp.current) {
+      scrollToBottom(false);
+    }
+  }, [messages, isLoading, showJobAnalyzer]);
 
   // Escape key handler
   useEffect(() => {
@@ -130,7 +145,7 @@ export default function AIChatPanel({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
-  // Send message
+  // Send message with real-time SSE streaming from /api/chat
   const handleSendMessage = async (textToSend) => {
     const query = (textToSend || inputValue).trim();
     if (!query || isLoading) return;
@@ -143,6 +158,7 @@ export default function AIChatPanel({
       setInputValue("");
       setShowJobAnalyzer(true);
       isUserScrolledUp.current = false;
+      setShowScrollBottom(false);
       triggerToast("Job Description Analyzer opened");
       return;
     }
@@ -156,12 +172,23 @@ export default function AIChatPanel({
       timestamp: timeStr,
     };
 
-    setMessages((prev) => [...prev, userMessage]);
+    const assistantMsgId = `assistant-${Date.now()}`;
+    const assistantPlaceholder = {
+      id: assistantMsgId,
+      sender: "assistant",
+      text: "",
+      isStreaming: true,
+      timestamp: timeStr,
+    };
+
+    setMessages((prev) => [...prev, userMessage, assistantPlaceholder]);
     setInputValue("");
     setShowPromptsStrip(false);
     setIsLoading(true);
     setLoadingType("chat");
     isUserScrolledUp.current = false;
+    setShowScrollBottom(false);
+    setTimeout(() => scrollToBottom(true), 50);
 
     // Reset textarea height
     if (textareaRef.current) {
@@ -169,34 +196,67 @@ export default function AIChatPanel({
     }
 
     try {
+      // Send the last ~10 messages as history
       const history = messages
-        .filter((m) => m.text)
+        .filter((m) => m.text && !m.isError && m.id !== "welcome-1")
+        .slice(-10)
         .map((m) => ({ role: m.sender, content: m.text }));
 
-      const response = await sendChatMessage(query, history);
+      let accumulated = "";
+      const result = await sendChatMessageStream(query, history, (streamedText) => {
+        accumulated = streamedText;
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === assistantMsgId ? { ...m, text: streamedText } : m
+          )
+        );
+        if (!isUserScrolledUp.current) {
+          scrollToBottom(false);
+        }
+      });
 
-      const assistantMessage = {
-        id: `assistant-${Date.now()}`,
-        sender: "assistant",
-        text: response.text,
-        evidence: response.evidence || [],
-        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-      };
+      const finalText = result?.text || accumulated;
+      const isGreeting =
+        /^(hi|hello|hey|greetings|good\s*(morning|afternoon|evening))/i.test(query) ||
+        (finalText &&
+          (finalText.includes("Structured Overview") ||
+            finalText.includes("Key Skills") ||
+            finalText.includes("Featured Projects")));
 
-      setMessages((prev) => [...prev, assistantMessage]);
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === assistantMsgId
+            ? {
+                ...m,
+                text: finalText,
+                isStreaming: false,
+                isGreetingOverview: isGreeting,
+                timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+              }
+            : m
+        )
+      );
     } catch (err) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `error-${Date.now()}`,
-          sender: "assistant",
-          isError: true,
-          text: "I encountered an issue processing your request. Please try again or explore Kaleem's verified credentials in the sections above.",
-          timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        },
-      ]);
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === assistantMsgId
+            ? {
+                ...m,
+                isError: true,
+                isStreaming: false,
+                text: "I encountered an issue processing your request. Please try again or explore Kaleem's verified credentials in the sections above.",
+                timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+              }
+            : m
+        )
+      );
     } finally {
       setIsLoading(false);
+      setTimeout(() => {
+        if (!isUserScrolledUp.current) {
+          scrollToBottom(false);
+        }
+      }, 60);
     }
   };
 
@@ -259,6 +319,7 @@ export default function AIChatPanel({
     setShowPromptsStrip(false);
     setIsLoading(false);
     isUserScrolledUp.current = false;
+    setShowScrollBottom(false);
     if (textareaRef.current) {
       textareaRef.current.style.height = "auto";
     }
@@ -295,6 +356,8 @@ export default function AIChatPanel({
         exit={{ opacity: 0, y: 16, scale: 0.98 }}
         transition={{ duration: 0.2, ease: "easeOut" }}
         className={`
+          chat-window
+          ${isExpanded ? "is-expanded" : ""}
           fixed
           z-[9999]
           bottom-3
@@ -303,61 +366,57 @@ export default function AIChatPanel({
           sm:right-5
           flex
           flex-col
-          rounded-2xl
-          border
-          border-neutral-200/90
-          dark:border-[#262626]
-          bg-white/98
-          dark:bg-[#0e0e0e]/98
-          backdrop-blur-xl
-          shadow-2xl
           overflow-hidden
           transition-all
           duration-300
-          font-['Inter',system-ui,-apple-system,sans-serif]
           ${
             isExpanded
-              ? "w-[96vw] sm:w-[90vw] md:w-[940px] max-w-5xl h-[min(820px,calc(100dvh-2rem))]"
-              : "w-[95vw] sm:w-[620px] md:w-[680px] max-w-2xl h-[min(620px,calc(100dvh-2.5rem))]"
+              ? "w-[96vw] sm:w-[90vw] md:w-[940px] max-w-5xl h-[min(820px,90vh)]"
+              : "w-[95vw] sm:w-[620px] md:w-[680px] max-w-2xl h-[min(640px,80vh)]"
           }
         `}
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          overflow: "hidden",
+        }}
       >
         {/* ===================================================
-            1. HEADER: Art-directed, compact & consistent
+            1. HEADER: Art-directed, compact & consistent (Fixed: flex: 0 0 auto)
         =================================================== */}
-        <header className="flex items-center justify-between px-4 sm:px-5 py-3 sm:py-3.5 bg-neutral-50/90 dark:bg-[#121212]/90 backdrop-blur-md border-b border-neutral-200/80 dark:border-[#262626] z-20 flex-shrink-0">
+        <header className="chat-header flex items-center justify-between px-4 sm:px-5 py-3 sm:py-3.5 z-20 flex-shrink-0">
           <div className="flex items-center space-x-3 min-w-0">
             {/* Bot Avatar with Online Status Dot */}
-            <div className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white shadow-sm flex-shrink-0">
-              <Bot className="w-4.5 h-4.5 text-white" />
+            <div className="header-bot-tile relative flex items-center justify-center w-9 h-9 flex-shrink-0">
+              <Bot className="w-4.5 h-4.5" />
               {/* Online Green Dot */}
-              <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 border-2 border-white dark:border-[#121212] rounded-full" />
+              <span className="header-status-dot absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2" />
             </div>
 
             <div className="text-left min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="font-semibold text-sm sm:text-[15px] tracking-tight text-neutral-900 dark:text-neutral-100 truncate">
+                <h1 className="header-title font-semibold text-sm sm:text-[15px] tracking-tight truncate">
                   Kaleem's AI Assistant
                 </h1>
-                <span className="text-[9.5px] uppercase font-semibold tracking-wider bg-purple-500/10 text-purple-600 dark:text-purple-400 px-1.5 py-0.5 rounded-md border border-purple-500/20 flex-shrink-0">
+                <span className="header-pro-badge flex-shrink-0">
                   PRO AI
                 </span>
               </div>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 truncate mt-0.5">
+              <p className="header-subtitle text-xs truncate mt-0.5">
                 Ask about skills, projects, certifications, or job fit.
               </p>
             </div>
           </div>
 
           {/* Header Action Controls */}
-          <div className="flex items-center space-x-1 text-neutral-400 dark:text-neutral-400 flex-shrink-0 ml-2">
+          <div className="flex items-center space-x-1 flex-shrink-0 ml-2">
             <button
               type="button"
               id="clearBtn"
               onClick={handleReset}
               title="Reset Chat"
               aria-label="Reset Chat"
-              className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-neutral-200/60 dark:hover:bg-[#1f1f1f] hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors cursor-pointer"
+              className="header-icon-btn w-8 h-8 transition-colors cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
             </button>
@@ -370,7 +429,7 @@ export default function AIChatPanel({
               }}
               title={isExpanded ? "Restore standard size" : "Expand window"}
               aria-label={isExpanded ? "Restore standard size" : "Expand window"}
-              className="w-8 h-8 rounded-lg hidden sm:flex items-center justify-center hover:bg-neutral-200/60 dark:hover:bg-[#1f1f1f] hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors cursor-pointer"
+              className="header-icon-btn w-8 h-8 hidden sm:flex transition-colors cursor-pointer"
             >
               {isExpanded ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
             </button>
@@ -380,7 +439,7 @@ export default function AIChatPanel({
               onClick={onClose}
               title="Close Chat"
               aria-label="Close Chat"
-              className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
+              className="header-icon-btn header-close-btn w-8 h-8 transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -395,9 +454,9 @@ export default function AIChatPanel({
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: -20, opacity: 0 }}
               transition={{ duration: 0.18 }}
-              className="absolute top-16 right-4 z-50 bg-neutral-900 text-white dark:bg-[#1c1c1c] border border-purple-500/30 px-3.5 py-1.5 rounded-xl shadow-xl flex items-center space-x-2 text-xs font-medium backdrop-blur-md"
+              className="chat-toast absolute top-16 right-4 z-50 px-3.5 py-1.5 rounded-xl shadow-xl flex items-center space-x-2 text-xs font-medium backdrop-blur-md"
             >
-              <Sparkles className="w-3.5 h-3.5 text-purple-400 flex-shrink-0" />
+              <Sparkles className="toast-icon w-3.5 h-3.5 flex-shrink-0" />
               <span>{toastMessage}</span>
             </motion.div>
           )}
@@ -405,125 +464,182 @@ export default function AIChatPanel({
 
         {/* ===================================================
             2. CHAT FEED: Middle scrollable conversation area
+               (flex: 1 1 auto; min-height: 0; overflow-y: auto)
         =================================================== */}
-        <main
-          id="chatFeed"
-          ref={conversationContainerRef}
-          onScroll={handleScroll}
-          className="relative flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-4 space-y-4 bg-neutral-50/50 dark:bg-[#0e0e0e] chat-feed-scroll"
-        >
-          {/* Subtle Timestamp Badge */}
-          <div className="flex justify-center my-1">
-            <span className="text-[11px] font-medium text-neutral-400 dark:text-neutral-500 bg-neutral-200/50 dark:bg-[#161616] px-2.5 py-0.5 rounded-full border border-neutral-300/50 dark:border-[#222222]">
-              Today
-            </span>
-          </div>
-
-          {/* Render Messages */}
-          {messages.map((message) => {
-            const isUser = message.sender === "user";
-
-            return (
-              <div key={message.id} className="space-y-1">
-                {isUser ? (
-                  /* User Message Bubble */
-                  <div className="flex items-start justify-end gap-2.5 ml-auto max-w-[85%] sm:max-w-xl">
-                    <div className="space-y-1 text-right">
-                      <div className="bg-purple-600 hover:bg-purple-700 text-white rounded-2xl rounded-tr-xs p-3.5 sm:p-4 text-[13.5px] sm:text-sm shadow-sm inline-block text-left whitespace-pre-wrap leading-relaxed">
-                        {message.text}
-                      </div>
-                      <div className="text-[10px] text-neutral-400 dark:text-neutral-500 pr-1">
-                        {message.timestamp}
-                      </div>
-                    </div>
-                    <div className="flex-shrink-0 w-7 h-7 rounded-lg bg-neutral-200 dark:bg-[#202020] text-neutral-600 dark:text-neutral-300 flex items-center justify-center mt-0.5 border border-neutral-300/60 dark:border-[#2a2a2a]">
-                      <User className="w-3.5 h-3.5" />
-                    </div>
-                  </div>
-                ) : (
-                  /* Assistant Message Bubble */
-                  <div className="flex items-start gap-2.5 sm:gap-3 max-w-[88%] sm:max-w-2xl text-left">
-                    <div className="flex-shrink-0 w-7 h-7 rounded-lg bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center text-white shadow-sm mt-0.5">
-                      <Bot className="w-4 h-4 text-white" />
-                    </div>
-                    <div className="flex-1 space-y-1.5 min-w-0">
-                      <div className="bg-white dark:bg-[#161616] border border-neutral-200/80 dark:border-[#262626] rounded-2xl rounded-tl-xs p-3.5 sm:p-4 text-[13.5px] sm:text-sm text-neutral-800 dark:text-neutral-200 shadow-sm space-y-3 leading-relaxed">
-                        <MarkdownRenderer content={message.text} />
-
-                        {/* Featured Project Cards Container */}
-                        {message.evidence && message.evidence.length > 0 && (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2.5 border-t border-neutral-200/80 dark:border-[#262626] mt-2">
-                            {message.evidence.map((item, idx) => (
-                              <EvidenceCard key={idx} item={item} />
-                            ))}
-                          </div>
-                        )}
-
-                        {/* Job Analysis Results Card */}
-                        {message.jobAnalysis && (
-                          <div className="pt-2">
-                            <JobAnalysisCard analysis={message.jobAnalysis} />
-                          </div>
-                        )}
-                      </div>
-                      <div className="text-[10px] text-neutral-400 dark:text-neutral-500 pl-1">
-                        {message.timestamp}
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-
-          {/* Quick Suggestion Pills on Starter State */}
-          {isInitialState && (
-            <div className="pt-1.5 pl-9 sm:pl-10 space-y-2 text-left">
-              <span className="text-[11px] font-medium text-neutral-400 dark:text-neutral-500 uppercase tracking-wider flex items-center gap-1.5">
-                <Sparkles className="w-3 h-3 text-purple-600 dark:text-purple-400" />
-                Quick Prompts
+        <div className="relative flex-1 min-h-0 flex flex-col overflow-hidden">
+          <main
+            id="chatFeed"
+            ref={conversationContainerRef}
+            onScroll={handleScroll}
+            onWheel={(e) => e.stopPropagation()}
+            onTouchMove={(e) => e.stopPropagation()}
+            tabIndex={0}
+            data-lenis-prevent="true"
+            data-scroll-prevent="true"
+            aria-label="Conversation messages feed"
+            className="chat-feed relative flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-4 space-y-4 chat-feed-scroll outline-none"
+            style={{
+              flex: "1 1 auto",
+              minHeight: 0,
+              overflowY: "auto",
+              overscrollBehavior: "contain",
+              WebkitOverflowScrolling: "touch",
+            }}
+          >
+            {/* Subtle Timestamp Badge */}
+            <div className="flex justify-center my-1">
+              <span className="feed-date-badge">
+                Today
               </span>
-              <div className="flex flex-wrap gap-2">
-                {SUGGESTED_PROMPTS.map((item, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => {
-                      if (item.isAction) {
-                        setShowJobAnalyzer(true);
-                      } else {
-                        handleSendMessage(item.query);
-                      }
-                    }}
-                    className="text-xs bg-white hover:bg-neutral-100 text-neutral-700 hover:text-purple-700 border border-neutral-200 dark:bg-[#141414] dark:hover:bg-[#1c1c1c] dark:text-neutral-300 dark:hover:text-purple-300 dark:border-[#262626] hover:border-purple-500/40 px-3 py-1.5 rounded-full transition-all flex items-center gap-1.5 cursor-pointer shadow-sm whitespace-nowrap"
-                  >
-                    {item.icon}
-                    <span>{item.label}</span>
-                  </button>
-                ))}
-              </div>
             </div>
-          )}
 
-          {/* Suggested Prompts Toggle for Ongoing Conversation */}
-          {!isInitialState && !isLoading && !showJobAnalyzer && (
-            <div className="pt-1 text-left space-y-2 pl-9 sm:pl-10">
-              <button
+            {/* Render Messages */}
+            {messages.map((message) => {
+              const isUser = message.sender === "user";
+
+              return (
+                <div key={message.id} className="message-row space-y-1">
+                  {isUser ? (
+                    /* User Message Bubble */
+                    <div className="flex items-start justify-end gap-2.5 ml-auto max-w-[85%] sm:max-w-xl">
+                      <div className="space-y-1 text-right">
+                        <div className="user-bubble inline-block text-left whitespace-pre-wrap">
+                          {message.text}
+                        </div>
+                        <div className="msg-timestamp pr-1">
+                          {message.timestamp}
+                        </div>
+                      </div>
+                      <div className="user-avatar flex-shrink-0 w-7 h-7 flex items-center justify-center mt-0.5">
+                        <User className="w-3.5 h-3.5" />
+                      </div>
+                    </div>
+                  ) : (
+                    /* Assistant Message Bubble */
+                    <div className="flex items-start gap-2.5 sm:gap-3 max-w-[88%] sm:max-w-2xl text-left">
+                      <div className="bot-avatar flex-shrink-0 w-7 h-7 flex items-center justify-center mt-0.5">
+                        <Bot className="w-4 h-4" />
+                      </div>
+                      <div className="flex-1 space-y-1.5 min-w-0">
+                        <div className="bot-bubble space-y-3">
+                          {message.isStreaming && !message.text ? (
+                            <div className="typing-indicator" aria-label="Thinking...">
+                              <span className="typing-dot" />
+                              <span className="typing-dot" />
+                              <span className="typing-dot" />
+                            </div>
+                          ) : (
+                            <MarkdownRenderer content={message.text} />
+                          )}
+
+                          {/* Quick-reply pills after greeting overview */}
+                          {!message.isStreaming && (message.isGreetingOverview || message.id === "welcome-1") && (
+                            <div className="greeting-quick-pills">
+                              {QUICK_REPLY_PILLS.map((pill, pIdx) => (
+                                <button
+                                  key={pIdx}
+                                  type="button"
+                                  onClick={() => {
+                                    if (pill.isAction) {
+                                      setShowJobAnalyzer(true);
+                                    } else {
+                                      handleSendMessage(pill.query);
+                                    }
+                                  }}
+                                  className="quick-reply-pill"
+                                >
+                                  {pill.icon}
+                                  <span>{pill.label}</span>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+
+                          {/* Featured Project Cards Container */}
+                          {message.evidence && message.evidence.length > 0 && (
+                            <div className="evidence-grid grid grid-cols-1 sm:grid-cols-2 pt-2.5 border-t evidence-divider mt-2">
+                              {message.evidence.map((item, idx) => (
+                                <EvidenceCard key={idx} item={item} />
+                              ))}
+                            </div>
+                          )}
+
+                          {/* Job Analysis Results Card */}
+                          {message.jobAnalysis && (
+                            <div className="pt-2">
+                              <JobAnalysisCard analysis={message.jobAnalysis} />
+                            </div>
+                          )}
+                        </div>
+                        <div className="msg-timestamp pl-1">
+                          {message.timestamp}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+
+            {/* Job Analyzer Inline Form */}
+            {showJobAnalyzer && (
+              <JobDescriptionAnalyzer
+                onAnalyze={handleAnalyzeJob}
+                onCancel={() => setShowJobAnalyzer(false)}
+                isAnalyzing={isLoading}
+              />
+            )}
+
+            {/* Snake Loader animation during pending job-analysis request */}
+            {isLoading && loadingType === "job-analysis" && (
+              <div className="flex items-start gap-2.5 sm:gap-3 max-w-2xl py-1 text-left">
+                <div className="bot-avatar flex-shrink-0 w-7 h-7 flex items-center justify-center mt-0.5">
+                  <Bot className="w-4 h-4" />
+                </div>
+                <div className="bot-bubble backdrop-blur-sm">
+                  <SnakeLoader
+                    label="Evaluating job description against Kaleem's verified qualifications…"
+                  />
+                </div>
+              </div>
+            )}
+
+            <div ref={messagesEndRef} />
+          </main>
+
+          {/* 36px Circular "Scroll to Bottom" Pill Button */}
+          <AnimatePresence>
+            {showScrollBottom && (
+              <motion.button
                 type="button"
-                onClick={() => setShowPromptsStrip(!showPromptsStrip)}
-                className="inline-flex items-center space-x-1.5 text-xs font-medium text-neutral-500 hover:text-purple-600 dark:text-neutral-400 dark:hover:text-purple-300 transition-colors cursor-pointer"
+                id="scrollToBottomBtn"
+                initial={{ opacity: 0, scale: 0.8, y: 8 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.8, y: 8 }}
+                transition={{ duration: 0.15 }}
+                onClick={() => scrollToBottom(true)}
+                title="Scroll to latest message"
+                aria-label="Scroll to bottom"
+                className="scroll-to-bottom-btn"
               >
-                <Sparkles className="w-3 h-3 text-purple-600 dark:text-purple-400" />
-                <span>Suggested questions</span>
-                {showPromptsStrip ? (
-                  <ChevronUp className="w-3 h-3" />
-                ) : (
-                  <ChevronDown className="w-3 h-3" />
-                )}
-              </button>
+                <ChevronDown className="w-4.5 h-4.5" />
+              </motion.button>
+            )}
+          </AnimatePresence>
+        </div>
 
-              {showPromptsStrip && (
-                <div className="flex flex-wrap gap-2 pt-1 animate-fadeIn">
+        {/* ===================================================
+            2.5 SUGGESTED QUESTIONS ROW (Fixed: flex: 0 0 auto)
+        =================================================== */}
+        {!isLoading && !showJobAnalyzer && (
+          <div className="suggested-questions-row flex-shrink-0">
+            {isInitialState ? (
+              <div className="space-y-1.5 text-left">
+                <span className="prompts-label text-[11px] font-medium uppercase tracking-wider flex items-center gap-1.5">
+                  <Sparkles className="w-3 h-3" />
+                  Quick Prompts
+                </span>
+                <div className="prompts-grid flex items-center gap-2 overflow-x-auto py-0.5" style={{ scrollbarWidth: "none" }}>
                   {SUGGESTED_PROMPTS.map((item, idx) => (
                     <button
                       key={idx}
@@ -535,74 +651,83 @@ export default function AIChatPanel({
                           handleSendMessage(item.query);
                         }
                       }}
-                      className="text-xs bg-white hover:bg-neutral-100 text-neutral-700 hover:text-purple-700 border border-neutral-200 dark:bg-[#141414] dark:hover:bg-[#1c1c1c] dark:text-neutral-300 dark:hover:text-purple-300 dark:border-[#262626] hover:border-purple-500/40 px-3 py-1.5 rounded-full transition-all flex items-center gap-1.5 cursor-pointer shadow-sm whitespace-nowrap"
+                      className="prompt-pill flex-shrink-0"
                     >
                       {item.icon}
                       <span>{item.label}</span>
                     </button>
                   ))}
                 </div>
-              )}
-            </div>
-          )}
-
-          {/* Job Analyzer Inline Form */}
-          {showJobAnalyzer && (
-            <JobDescriptionAnalyzer
-              onAnalyze={handleAnalyzeJob}
-              onCancel={() => setShowJobAnalyzer(false)}
-              isAnalyzing={isLoading}
-            />
-          )}
-
-          {/* Snake Loader animation during pending request */}
-          {isLoading && (
-            <div className="flex items-start gap-2.5 sm:gap-3 max-w-2xl py-1 text-left">
-              <div className="flex-shrink-0 w-7 h-7 rounded-lg bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center text-white shadow-sm mt-0.5">
-                <Bot className="w-4 h-4 text-white" />
               </div>
-              <div className="bg-white dark:bg-[#161616] border border-neutral-200/80 dark:border-[#262626] rounded-2xl rounded-tl-xs p-3.5 sm:p-4 shadow-sm backdrop-blur-sm">
-                <SnakeLoader
-                  label={
-                    loadingType === "job-analysis"
-                      ? "Evaluating job description against Kaleem's verified qualifications…"
-                      : "Kaleem's AI Assistant is thinking…"
-                  }
-                />
-              </div>
-            </div>
-          )}
+            ) : (
+              <div className="space-y-1.5 text-left">
+                <button
+                  type="button"
+                  onClick={() => setShowPromptsStrip(!showPromptsStrip)}
+                  className="prompts-toggle-btn inline-flex items-center space-x-1.5 text-xs font-medium transition-colors cursor-pointer"
+                >
+                  <Sparkles className="w-3 h-3" />
+                  <span>Suggested questions</span>
+                  {showPromptsStrip ? (
+                    <ChevronDown className="w-3 h-3" />
+                  ) : (
+                    <ChevronUp className="w-3 h-3" />
+                  )}
+                </button>
 
-          <div ref={messagesEndRef} />
-        </main>
+                {showPromptsStrip && (
+                  <div className="prompts-grid flex items-center gap-2 overflow-x-auto pt-1 pb-0.5 animate-fadeIn" style={{ scrollbarWidth: "none" }}>
+                    {SUGGESTED_PROMPTS.map((item, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => {
+                          if (item.isAction) {
+                            setShowJobAnalyzer(true);
+                          } else {
+                            handleSendMessage(item.query);
+                          }
+                        }}
+                        className="prompt-pill flex-shrink-0"
+                      >
+                        {item.icon}
+                        <span>{item.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* ===================================================
-            3 & 4. INPUT COMPOSER: Refined, non-dominant border
+            3 & 4. INPUT COMPOSER (Fixed: flex: 0 0 auto)
         =================================================== */}
-        <footer className="p-3 sm:p-3.5 bg-white dark:bg-[#101010] border-t border-neutral-200/80 dark:border-[#222222] flex-shrink-0">
+        <footer className="chat-footer flex-shrink-0">
           <form
             id="chatForm"
             onSubmit={(e) => {
               e.preventDefault();
               handleSendMessage();
             }}
-            className="relative flex items-center rounded-xl bg-neutral-50 dark:bg-[#141414] border border-neutral-300/80 dark:border-[#262626] focus-within:border-purple-500/60 focus-within:ring-1 focus-within:ring-purple-500/20 transition-all"
+            className="input-container"
           >
-            {/* Input with clean resting border and restrained focus */}
+            {/* Textarea */}
             <textarea
               ref={textareaRef}
               id="userInput"
               value={inputValue}
               onChange={handleInput}
               onKeyDown={handleKeyDown}
-              placeholder="Ask about Kaleem’s skills, projects, certifications, or job fit…"
+              placeholder="Ask about Kaleem's skills, projects, certifications, or job fit…"
               rows={1}
               maxLength={800}
               disabled={isLoading}
-              className="w-full bg-transparent text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 text-[13.5px] sm:text-sm pl-3.5 pr-20 py-2.5 resize-none outline-none leading-relaxed min-h-[42px] max-h-28"
+              className="input-textarea"
             />
 
-            <div className="absolute right-2 flex items-center space-x-1">
+            <div className="flex items-center space-x-1 pr-1">
               {/* Attachment / Job Description shortcut button */}
               <button
                 type="button"
@@ -611,18 +736,18 @@ export default function AIChatPanel({
                   triggerToast("Opening Job Description Analyzer");
                 }}
                 disabled={isLoading}
-                className="p-1.5 text-neutral-400 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-neutral-200/60 dark:hover:bg-[#202020] rounded-lg transition-colors cursor-pointer disabled:opacity-40"
+                className="input-attach-btn disabled:opacity-40"
                 title="Analyze a Job Description"
                 aria-label="Analyze a Job Description"
               >
                 <Paperclip className="w-4 h-4" />
               </button>
 
-              {/* Send button with purple accent */}
+              {/* Send button */}
               <button
                 type="submit"
                 disabled={isLoading || !inputValue.trim()}
-                className="w-8 h-8 rounded-lg bg-purple-600 hover:bg-purple-700 dark:bg-purple-600 dark:hover:bg-purple-500 text-white flex items-center justify-center transition-all shadow-sm hover:shadow-purple-500/20 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                className="input-send-btn"
                 title="Send message"
                 aria-label="Send message"
               >
@@ -633,7 +758,7 @@ export default function AIChatPanel({
 
           {/* Sub-footer helper note */}
           <div className="text-center mt-2">
-            <p className="text-[11px] text-neutral-400 dark:text-neutral-500 font-normal tracking-tight">
+            <p className="footer-hint">
               Enter to send • Shift+Enter for new line • Grounded in verified portfolio facts
             </p>
           </div>

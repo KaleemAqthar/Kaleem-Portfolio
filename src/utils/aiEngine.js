@@ -4,7 +4,7 @@
  * Built to provide evidence-based, recruiter-friendly answers grounded strictly in PROFILE_DATA.
  */
 
-import { PROFILE_DATA } from "../data/profileKnowledgeBase";
+import { PROFILE_DATA } from "../data/profileKnowledgeBase.js";
 
 /* =========================================================
    1. JOB DESCRIPTION ANALYZER (Deterministic & Explainable)
@@ -256,19 +256,52 @@ function isReactRole(text) {
 export function answerRecruiterQueryOffline(userQuery) {
   const q = userQuery.toLowerCase().trim();
 
-  // 1. Technical skills & technologies
+  // 1. Off-topic questions (sports, world cup, general knowledge, generic coding requests, weather, news, etc.)
   if (
-    /technolog|skills|languages|stack|what does he work with|tools|framework/i.test(q) &&
-    !/resume screener|shopii|certif/i.test(q)
+    /world\s*cup|fifa|messi|ronaldo|cricket|football|nfl|nba|olympics|who\s+won|score\b|match\b/i.test(q) ||
+    /capital\s+of|weather|temperature|news|president|prime\s*minister|election|movie|actor|song|recipe|joke/i.test(q) ||
+    /^(write|create|solve|code|implement)\s+(a\s+|an\s+)?(function|script|algorithm|binary\s*search|fibonacci|two\s*sum|bubble\s*sort|calculator)/i.test(q) ||
+    /what\s+is\s+the\s+capital|how\s+to\s+cook|tell\s+me\s+a\s+joke|who\s+is\s+the\s+president/i.test(q)
   ) {
     return {
       text:
-        "Kaleem is a **Python Full Stack Developer & AI Engineer**. His demonstrated technical skill set includes:\n\n" +
-        "• **Backend & Languages:** Python, Flask, REST APIs, MySQL, and academic familiarity with Django.\n" +
-        "• **Frontend Development:** React.js, JavaScript (ES6+), HTML5, CSS3, Bootstrap, and Tailwind CSS.\n" +
-        "• **Generative AI & LLMs:** Google Gemini API integration, prompt engineering, RAG (Retrieval-Augmented Generation), Sentence Transformers, text embeddings, FAISS vector search, and Streamlit.\n" +
-        "• **Tools & Deployment:** Git, GitHub, AWS EC2, Gunicorn, Nginx, and Vercel.\n\n" +
-        "Technologies used in his core projects (like Shopii and the AI Resume Screener) represent hands-on implementation, backed by official certifications.",
+        "I don't have that information in Kaleem's portfolio. I am designed specifically to answer questions about Kaleem's skills, projects, certifications, experience, and job fit.\n\n" +
+        "Feel free to ask about his full-stack work on Shopii, his AI Resume Screener, or his verified Meta & Codegnan credentials!",
+      evidence: [],
+    };
+  }
+
+  // 2. Unverified or uncovered portfolio questions (hobbies, personal life, salary expectations, unverified companies)
+  if (
+    /hobby|hobbies|favorite|favourite|born|birth|age\b|family|parents|marriage|religion|google\b|microsoft\b|amazon\b|apple\b|netflix\b|meta\s+employee|salary|ctc|compensation|notice\s*period|visa|work\s*authoriz|gpa|marks|percentage|phone\s*number/i.test(q) &&
+    !/meta\s+via\s+coursera|meta\s+certif|coursera/i.test(q)
+  ) {
+    return {
+      text:
+        "I don't have that information in Kaleem's portfolio. Specific personal details, private salary expectations, or unverified work history are not published in his public portfolio.\n\n" +
+        "Please explore his verified projects, technical skills, training at Codegnan IT Solutions, or his official resume.",
+      evidence: [
+        {
+          type: "resume",
+          title: "Kaleem Aqthar – Official Resume",
+          url: PROFILE_DATA.resumeUrl,
+        },
+      ],
+    };
+  }
+
+  // 3. Technical skills & stack
+  if (
+    /technolog|skills|languages|stack|what does he work with|tools|framework|backend|frontend/i.test(q) &&
+    !/resume screener|shopii|easyrental|notes|certif/i.test(q)
+  ) {
+    return {
+      text:
+        "Kaleem is a **Python Full Stack Developer & AI Engineer**. His verified skills include:\n\n" +
+        "• **Backend & DB:** Python, Flask, REST APIs, MySQL, and Django foundation.\n" +
+        "• **Frontend:** React.js (Meta Certified), JavaScript (ES6+), HTML5, CSS3, Bootstrap, Tailwind CSS.\n" +
+        "• **Generative AI:** Google Gemini API, prompt engineering, RAG, Sentence Transformers, FAISS, and Streamlit.\n" +
+        "• **Tools & Cloud:** Git, GitHub, AWS EC2, Gunicorn, Nginx, and Vercel.",
       evidence: [
         {
           type: "project",
@@ -286,16 +319,14 @@ export function answerRecruiterQueryOffline(userQuery) {
     };
   }
 
-  // 2. AI Resume Screener & Career Advisor
+  // 4. AI Resume Screener & Career Advisor
   if (/resume screener|screener|career advisor|rag|vector|faiss|gemini/i.test(q)) {
     return {
       text:
-        "Kaleem developed the **AI Resume Screener & Career Advisor**, a GenAI application built with Python and Streamlit:\n\n" +
-        "• **Architecture & Workflow:** The app extracts text from resume PDFs using PyPDF, compares candidate profiles against job requirements, and interfaces with the **Google Gemini API** to output structured JSON.\n" +
-        "• **Analysis Engine:** Generates an automated compatibility fit score, highlights matching and missing skills, identifies candidate strengths, and produces three actionable improvement tips.\n" +
-        "• **RAG Career Advisor:** Uses **Sentence Transformers** to generate semantic embeddings and **FAISS (Facebook AI Similarity Search)** to index career guidance knowledge, enabling document-grounded, context-aware advice.\n" +
-        "• **Deployment:** Deployed live on Streamlit Cloud with source code public on GitHub.\n\n" +
-        "*(Note: When launching on Streamlit, click 'Yes, get this app back up!' if the container has gone to sleep).* ",
+        "**AI Resume Screener & Career Advisor** is a GenAI Streamlit application built by Kaleem:\n\n" +
+        "• **Resume Analysis:** Extracts PDF text via PyPDF and calls **Google Gemini API** for structured JSON compatibility scoring.\n" +
+        "• **RAG Career Advisor:** Uses **Sentence Transformers** embeddings and a **FAISS vector database** for document-grounded career advice.\n" +
+        "• **Live Deployment:** Hosted on Streamlit Cloud with full source code on GitHub.",
       evidence: [
         {
           type: "project",
@@ -307,15 +338,14 @@ export function answerRecruiterQueryOffline(userQuery) {
     };
   }
 
-  // 3. Shopii E-Commerce Project
+  // 5. Shopii E-Commerce Project
   if (/shopii|ecommerce|e-commerce|store/i.test(q)) {
     return {
       text:
-        "**Shopii** is a production-ready, full-stack e-commerce web platform developed by Kaleem:\n\n" +
-        "• **Frontend:** Responsive React.js client styled with Bootstrap and modern CSS, featuring dynamic product browsing, search, multi-criteria filtering, and shopping cart state management.\n" +
-        "• **Backend & Database:** Python Flask RESTful API service connected to a relational MySQL database.\n" +
-        "• **Key Features:** Secure authentication with email OTP verification, Razorpay payment gateway integration, automated order tracking, dynamic PDF invoice generation, automated email notifications, and an admin inventory management dashboard.\n" +
-        "• **Deployment:** Frontend hosted on Vercel, and backend deployed on an AWS EC2 instance running Gunicorn and Nginx.",
+        "**Shopii** is a production-ready full-stack e-commerce platform built by Kaleem:\n\n" +
+        "• **Architecture:** React.js frontend connected to a Python Flask REST backend and MySQL database.\n" +
+        "• **Key Features:** Email OTP authentication, Razorpay payments, dynamic PDF invoices, and automated order tracking.\n" +
+        "• **Deployment:** Hosted on Vercel (frontend) and AWS EC2 with Gunicorn and Nginx (backend).",
       evidence: [
         {
           type: "project",
@@ -327,15 +357,96 @@ export function answerRecruiterQueryOffline(userQuery) {
     };
   }
 
-  // 4. Certificates & Verification
+  // 6. EasyRental Project
+  if (/easyrental|rental|property/i.test(q)) {
+    return {
+      text:
+        "**EasyRental** is a responsive property rental web application developed by Kaleem:\n\n" +
+        "• Built with React.js, Redux Toolkit for state management, and React Router for protected routes.\n" +
+        "• Supports property searching, multi-criteria filtering, favorites management, and complete CRUD functionality.\n" +
+        "• Deployed live on Netlify with source code public on GitHub.",
+      evidence: [
+        {
+          type: "project",
+          title: "EasyRental – Property Rental App",
+          live: "https://easyrentalkaleem.netlify.app/",
+          github: "https://github.com/KaleemAqthar/Easyrental-frontend-",
+        },
+      ],
+    };
+  }
+
+  // 7. Notes Management System
+  if (/notes|note\s*management/i.test(q)) {
+    return {
+      text:
+        "**Notes Management System** is a document management web application developed by Kaleem:\n\n" +
+        "• Built with Python Flask server-side architecture and MySQL relational database.\n" +
+        "• Features secure user authentication, password recovery, file upload handling, and document previews.\n" +
+        "• Full implementation and repository available on GitHub.",
+      evidence: [
+        {
+          type: "project",
+          title: "Notes Management System",
+          live: "https://github.com/KaleemAqthar/Simple-Notes-Mnanagement-Sysytem.git",
+          github: "https://github.com/KaleemAqthar/Simple-Notes-Mnanagement-Sysytem.git",
+        },
+      ],
+    };
+  }
+
+  // 8. Projects general query
+  if (/projects|what has he built|portfolio work|applications/i.test(q)) {
+    return {
+      text:
+        "Kaleem has built 4 key practical projects demonstrated in his portfolio:\n\n" +
+        "1. **Shopii:** Production-ready e-commerce platform (React, Flask, MySQL, Razorpay, AWS EC2).\n" +
+        "2. **AI Resume Screener & Career Advisor:** GenAI application with RAG, FAISS, and Gemini API on Streamlit.\n" +
+        "3. **EasyRental:** Property rental platform with React.js & Redux Toolkit.\n" +
+        "4. **Notes Management System:** Flask & MySQL document management application.",
+      evidence: [
+        {
+          type: "project",
+          title: "Shopii – Full Stack E-Commerce",
+          live: "https://shopii-m.vercel.app",
+          github: "https://github.com/KaleemAqthar/shopii_frontend",
+        },
+        {
+          type: "project",
+          title: "AI Resume Screener & Career Advisor",
+          live: "https://ai-resume-screener-career-advisor.streamlit.app/",
+          github: "https://github.com/KaleemAqthar/AI-Resume-Screener-career-advisor",
+        },
+      ],
+    };
+  }
+
+  // 9. Education & Degrees
+  if (/education|degree|btech|b\.tech|college|university|academic/i.test(q)) {
+    return {
+      text:
+        "Kaleem holds a **Bachelor of Technology in Computer Science and Engineering specializing in Artificial Intelligence**.\n\n" +
+        "• **Specialization:** Core coursework in AI, data structures, algorithms, and machine learning.\n" +
+        "• **Practical Training:** Completed intensive 5-month full-stack Python training at Codegnan IT Solutions.\n" +
+        "• Verified academic credentials and milestones are detailed in his official resume.",
+      evidence: [
+        {
+          type: "resume",
+          title: "Kaleem Aqthar – Official Resume",
+          url: PROFILE_DATA.resumeUrl,
+        },
+      ],
+    };
+  }
+
+  // 10. Certificates & Verification
   if (/certif|verify|credential|coursera|hackerrank|proof/i.test(q)) {
-    // Specific certificate checks
     if (/python/i.test(q)) {
       return {
         text:
           "Kaleem has two verified Python credentials:\n\n" +
-          "1. **Python Programming Certificate** — issued by **Codegnan IT Solutions** on 10 July 2026, verifying advanced Python concepts, OOP, DSA, and problem-solving.\n" +
-          "2. **Python Basics Assessment** — verified via **HackerRank**.",
+          "1. **Python Programming Certificate** — Codegnan IT Solutions (10 July 2026), verifying advanced Python, OOP, and DSA.\n" +
+          "2. **Python Basics Assessment** — verified via HackerRank.",
         evidence: [
           {
             type: "certificate",
@@ -359,9 +470,9 @@ export function answerRecruiterQueryOffline(userQuery) {
       return {
         text:
           "Kaleem holds verified **Meta Professional Course Certificates** issued through Coursera:\n\n" +
-          "1. **Advanced React** (issued 23 October 2025, approx. 26 hours) — covering custom hooks, Context API, render optimization, and testing.\n" +
-          "2. **React Basics** (issued 12 October 2025, approx. 29 hours) — component architecture, state management, and props.\n" +
-          "3. **Programming with JavaScript** (issued 6 October 2025, approx. 47 hours) — ES6+, functional and OOP paradigms, unit testing with Jest.",
+          "• **Advanced React** (23 Oct 2025): Custom hooks, Context API, render optimization.\n" +
+          "• **React Basics** (12 Oct 2025): Component architecture, props, and state.\n" +
+          "• **Programming with JavaScript** (6 Oct 2025): ES6+, functional/OOP, and unit testing with Jest.",
         evidence: [
           {
             type: "certificate",
@@ -388,53 +499,12 @@ export function answerRecruiterQueryOffline(userQuery) {
       };
     }
 
-    if (/flask/i.test(q)) {
-      return {
-        text:
-          "Kaleem holds a **Flask & Backend Development Certificate** issued by **Codegnan IT Solutions** on 7 September 2026. It verifies his hands-on training in REST API development, request handling, user authentication, and relational database integration.",
-        evidence: [
-          {
-            type: "certificate",
-            title: "Flask & Backend Development — Codegnan IT Solutions",
-            issueDate: "7 September 2026",
-            url: "/Flask_Certificate.pdf",
-            isLocalPdf: true,
-          },
-        ],
-      };
-    }
-
-    if (/sql|mysql|database/i.test(q)) {
-      return {
-        text:
-          "Kaleem holds a **SQL & Database Management Certificate** issued by **Codegnan IT Solutions** on 10 July 2026, validating relational schema design, complex JOINs, data integrity, and indexing in MySQL.",
-        evidence: [
-          {
-            type: "certificate",
-            title: "SQL & Database Management — Codegnan IT Solutions",
-            issueDate: "10 July 2026",
-            url: "/sql_certificate.pdf",
-            isLocalPdf: true,
-          },
-        ],
-      };
-    }
-
-    // General certificates response
     return {
       text:
         "All of Kaleem's certifications are 100% authentic and verifiable:\n\n" +
-        "• **Codegnan IT Solutions (PDFs):**\n" +
-        "  - Python Programming (10 July 2026)\n" +
-        "  - SQL & Database Management (10 July 2026)\n" +
-        "  - Frontend Development (10 July 2026)\n" +
-        "  - Flask & Backend Development (7 September 2026)\n\n" +
-        "• **Meta via Coursera:**\n" +
-        "  - Advanced React (23 October 2025)\n" +
-        "  - React Basics (12 October 2025)\n" +
-        "  - Programming with JavaScript (6 October 2025)\n\n" +
-        "• **HackerRank:** Python Basics Assessment\n\n" +
-        "Click any card below to view or verify the original credential.",
+        "• **Codegnan IT Solutions:** Python (10 July 2026), SQL (10 July 2026), Frontend (10 July 2026), Flask (7 Sept 2026).\n" +
+        "• **Meta via Coursera:** Advanced React, React Basics, and Programming with JavaScript.\n" +
+        "• **HackerRank:** Python Basics Assessment.",
       evidence: [
         {
           type: "certificate",
@@ -461,14 +531,14 @@ export function answerRecruiterQueryOffline(userQuery) {
     };
   }
 
-  // 5. Experience / Codegnan Training
+  // 11. Experience & Training at Codegnan
   if (/experience|codegnan|trainee|job history|employment|work experience/i.test(q)) {
     return {
       text:
-        "Kaleem completed intensive hands-on technical training as a **Python Full Stack Developer Trainee** at **Codegnan IT Solutions** (Vijayawada, Andhra Pradesh) from **April 2026 to August 2026**.\n\n" +
-        "• **Nature of Experience:** To represent his profile accurately, this was a structured, full-time technical training program rather than salaried multi-year industry employment.\n" +
-        "• **Practical Work:** During this training, he developed full-stack web applications using Python, Flask, React.js, JavaScript, and MySQL, designed REST APIs, implemented authentication and email OTP systems, and managed version control with Git and GitHub.\n" +
-        "• **Outcome:** He successfully earned four technical milestone certifications in Python, SQL, Frontend, and Flask.",
+        "Kaleem completed full-time technical training as a **Python Full Stack Developer Trainee** at **Codegnan IT Solutions** (April 2026 – August 2026):\n\n" +
+        "• **Accurate Scope:** Structured hands-on technical training rather than multi-year salaried employment.\n" +
+        "• **Hands-On Work:** Built full-stack apps with Python, Flask, React.js, and MySQL; designed REST APIs with OTP auth.\n" +
+        "• **Milestones:** Earned 4 verified credentials in Python, SQL, Frontend, and Flask.",
       evidence: [
         {
           type: "certificate",
@@ -488,11 +558,12 @@ export function answerRecruiterQueryOffline(userQuery) {
     };
   }
 
-  // 6. Resume
+  // 12. Resume download
   if (/resume|cv|download cv|curriculum/i.test(q)) {
     return {
       text:
-        "You can view and download Kaleem's complete, verified resume in PDF format using the link below. It details his education in Computer Science (Artificial Intelligence), hands-on full-stack projects, training at Codegnan IT Solutions, technical skills, and certifications.",
+        "You can view and download Kaleem's verified resume in PDF format below.\n\n" +
+        "It details his Computer Science (AI) education, projects (Shopii, AI Resume Screener), Codegnan full-stack training, and technical certifications.",
       evidence: [
         {
           type: "resume",
@@ -503,35 +574,15 @@ export function answerRecruiterQueryOffline(userQuery) {
     };
   }
 
-  // 7. Generative AI experience specifically
-  if (/genai|generative ai|llm|rag|prompt engineering/i.test(q)) {
-    return {
-      text:
-        "Kaleem has practical hands-on experience in Generative AI demonstrated through his **AI Resume Screener & Career Advisor** project:\n\n" +
-        "• **Model Integration:** Connected Google Gemini API for intelligent resume parsing and job description matching.\n" +
-        "• **Prompt Engineering & Structured Outputs:** Engineered prompt templates that reliably return structured JSON schema outputs for fit scores, skill matrices, and suggestions.\n" +
-        "• **Retrieval-Augmented Generation (RAG):** Built a Career Advisor chatbot that combines **Sentence Transformers** text embeddings with a **FAISS vector database** to retrieve grounded context from career documentation.\n" +
-        "• **Distinction:** This is demonstrated personal and technical project experience, distinguishing it from salaried enterprise AI deployment.",
-      evidence: [
-        {
-          type: "project",
-          title: "AI Resume Screener & Career Advisor",
-          live: "https://ai-resume-screener-career-advisor.streamlit.app/",
-          github: "https://github.com/KaleemAqthar/AI-Resume-Screener-career-advisor",
-        },
-      ],
-    };
-  }
-
-  // 8. Why consider / fit for entry level role
+  // 13. Fit for role / Why hire
   if (/why consider|why hire|fit for this role|value|suitab/i.test(q)) {
     return {
       text:
-        "Kaleem is a strong candidate for an **Entry-Level Full Stack Developer or AI Engineer** role for several documented reasons:\n\n" +
-        "1. **Proven Full-Stack Capability:** Rather than just theoretical knowledge, he has built and deployed complete applications (e.g. Shopii with React, Flask, MySQL, Razorpay, AWS EC2; AI Resume Screener with RAG & Gemini).\n" +
-        "2. **Verified Competency:** He holds external credentials from Meta (Advanced React, React Basics, JavaScript) and Codegnan IT Solutions (Python, SQL, Frontend, Flask).\n" +
-        "3. **Modern AI Acumen:** He understands modern GenAI workflows—including prompt engineering, embeddings, and vector search—enabling him to contribute to AI-enhanced web products.\n" +
-        "4. **Honest & Grounded:** He represents his training and experience transparently without exaggeration, showing professionalism and integrity.",
+        "Kaleem is a strong candidate for an **Entry-Level Full Stack Developer or AI Engineer** role:\n\n" +
+        "• **Proven Full-Stack Work:** Built and deployed Shopii (React, Flask, MySQL, AWS EC2) and AI Resume Screener (GenAI/RAG).\n" +
+        "• **External Verification:** Holds Meta credentials in React and JavaScript, and Codegnan certifications in Python and SQL.\n" +
+        "• **Modern AI Skills:** Implemented prompt engineering, text embeddings, and vector search in live projects.\n" +
+        "• **Integrity:** Represents his training and credentials transparently without exaggeration.",
       evidence: [
         {
           type: "resume",
@@ -542,15 +593,14 @@ export function answerRecruiterQueryOffline(userQuery) {
     };
   }
 
-  // 9. Contact / Hiring / Email
+  // 14. Contact & Hiring channels
   if (/contact|email|phone|hire|interview|connect|reach/i.test(q)) {
     return {
       text:
-        "You can reach Kaleem Aqthar directly through the following channels:\n\n" +
+        "You can reach Kaleem Aqthar directly through his official channels:\n\n" +
         `• **Email:** [${PROFILE_DATA.links.email}](mailto:${PROFILE_DATA.links.email})\n` +
         `• **LinkedIn:** [Kaleem's LinkedIn Profile](${PROFILE_DATA.links.linkedin})\n` +
-        `• **GitHub:** [github.com/KaleemAqthar](${PROFILE_DATA.links.github})\n` +
-        "• **Book a Call:** You can also use the '/book-call' or '/contact-me' pages on this portfolio.",
+        `• **GitHub:** [github.com/KaleemAqthar](${PROFILE_DATA.links.github})`,
       evidence: [
         {
           type: "resume",
@@ -561,35 +611,14 @@ export function answerRecruiterQueryOffline(userQuery) {
     };
   }
 
-  // 10. Private / Undocumented claims (Salary, Notice period, GPA, Work Authorization, etc.)
-  if (/salary|ctc|compensation|notice period|visa|work authoriz|gpa|marks|percentage|phone number/i.test(q)) {
-    return {
-      text:
-        "Specific details regarding salary expectations, exact notice periods, academic marks, or personal work authorization are not published in this public portfolio. \n\n" +
-        "For candidate discussions or formal inquiries, please contact Kaleem directly via [LinkedIn](" +
-        PROFILE_DATA.links.linkedin +
-        ") or [email](mailto:" +
-        PROFILE_DATA.links.email +
-        "), or view his official resume.",
-      evidence: [
-        {
-          type: "resume",
-          title: "View Kaleem's Resume",
-          url: PROFILE_DATA.resumeUrl,
-        },
-      ],
-    };
-  }
-
-  // 11. General about Kaleem
+  // 15. General intro / About Kaleem
   if (/tell me about kaleem|who is kaleem|about him|background|intro/i.test(q)) {
     return {
       text:
-        "**Somapalyam Kaleem Aqthar** is a Computer Science Engineering graduate specializing in Artificial Intelligence, with hands-on full-stack training in Python and React from Codegnan IT Solutions.\n\n" +
-        "He builds end-to-end web applications and AI-powered solutions combining:\n" +
-        "• **Full-stack web technologies:** Python, Flask, React.js, JavaScript, MySQL, and REST APIs.\n" +
-        "• **Generative AI workflows:** Gemini API integration, prompt engineering, Sentence Transformers, and FAISS vector search.\n\n" +
-        "His portfolio features deployed projects such as **Shopii** (an e-commerce platform on AWS EC2 & Vercel) and the **AI Resume Screener & Career Advisor** (a live GenAI app on Streamlit).",
+        "**Somapalyam Kaleem Aqthar** is a Computer Science Engineering graduate specializing in Artificial Intelligence, with full-stack training from Codegnan IT Solutions.\n\n" +
+        "• **Core Focus:** Full-stack web engineering (Python, Flask, React.js, MySQL) and Generative AI (Gemini API, RAG, FAISS).\n" +
+        "• **Key Projects:** **Shopii** (e-commerce on AWS EC2 & Vercel) and **AI Resume Screener** (Streamlit GenAI app).\n" +
+        "• **Credentials:** Meta certified in Advanced React & JavaScript, Codegnan certified in Python, SQL, and Flask.",
       evidence: [
         {
           type: "project",
@@ -606,21 +635,24 @@ export function answerRecruiterQueryOffline(userQuery) {
     };
   }
 
-  // Fallback for other queries
+  // 16. Default fallback for uncovered topics
   return {
     text:
-      "I can provide grounded information about Kaleem's technical skills, full-stack projects (Shopii, EasyRental), Generative AI application (AI Resume Screener), Codegnan IT Solutions training, and verified Meta/HackerRank certifications.\n\n" +
-      "You can also paste a job description by clicking **'Analyze a Job Description'** to receive a detailed compatibility assessment!",
+      "I don't have that information in Kaleem's portfolio. I can answer questions about:\n\n" +
+      "• **Technical Skills:** Python, Flask, React.js, MySQL, REST APIs, and GenAI.\n" +
+      "• **Projects:** Shopii (E-Commerce), AI Resume Screener & Career Advisor, EasyRental, and Notes Management.\n" +
+      "• **Certifications:** Meta (React, JavaScript), Codegnan IT Solutions, and HackerRank.\n" +
+      "• **Experience & Education:** Training at Codegnan IT Solutions & B.Tech in CSE (AI).",
     evidence: [
       {
         type: "project",
-        title: "AI Resume Screener & Career Advisor",
-        live: "https://ai-resume-screener-career-advisor.streamlit.app/",
-        github: "https://github.com/KaleemAqthar/AI-Resume-Screener-career-advisor",
+        title: "Shopii – Full Stack E-Commerce",
+        live: "https://shopii-m.vercel.app",
+        github: "https://github.com/KaleemAqthar/shopii_frontend",
       },
       {
         type: "resume",
-        title: "View Resume",
+        title: "View Kaleem's Resume",
         url: PROFILE_DATA.resumeUrl,
       },
     ],
@@ -628,53 +660,117 @@ export function answerRecruiterQueryOffline(userQuery) {
 }
 
 /* =========================================================
-   3. HYBRID API / BACKEND WRAPPER
+   3. HYBRID API / BACKEND WRAPPER WITH STREAMING
 ========================================================= */
 
 /**
- * Sends a chat query to the backend API route if available,
- * falling back gracefully to offline grounded analysis.
+ * Sends a chat query to the backend API route with live SSE streaming.
+ * Calls onChunk(accumulatedText) as tokens arrive.
  */
-export async function sendChatMessage(message, conversationHistory = []) {
+export async function sendChatMessageStream(message, conversationHistory = [], onChunk = () => {}) {
   if (!message || !message.trim()) {
     throw new Error("Message cannot be empty.");
   }
 
-  try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 12000); // 12s timeout
+  const cleanHistory = (conversationHistory || [])
+    .filter((h) => h && h.content && !h.isError && h.role !== "system")
+    .slice(-10);
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 35000); // 35s timeout
+
+  try {
     const response = await fetch("/api/chat", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "text/event-stream",
+      },
       body: JSON.stringify({
         message: message.trim(),
-        history: conversationHistory.slice(-6), // Send last 6 turns
+        history: cleanHistory,
       }),
       signal: controller.signal,
     });
 
     clearTimeout(timeoutId);
 
-    if (response.ok) {
-      const data = await response.json();
-      if (data && data.text) {
-        return {
-          text: data.text,
-          evidence: data.evidence || [],
-          source: "gemini",
-        };
-      }
+    if (!response.ok) {
+      const errJson = await response.json().catch(() => ({}));
+      const errorMsg = errJson.error || `Server error (${response.status})`;
+      throw new Error(errorMsg);
     }
-  } catch (err) {
-    console.warn("API chat endpoint unreachable or timed out; using grounded offline engine:", err.message);
-  }
 
-  // Graceful grounded offline engine
-  const offlineResult = answerRecruiterQueryOffline(message);
+    const contentType = response.headers.get("content-type") || "";
+
+    // SSE Streaming reader
+    if (contentType.includes("text/event-stream") && response.body) {
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let accumulatedText = "";
+      let buffer = "";
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() || "";
+
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (trimmed.startsWith("data: ")) {
+            const dataStr = trimmed.slice(6).trim();
+            if (dataStr === "[DONE]") {
+              return { text: accumulatedText, source: "gemini-stream" };
+            }
+            try {
+              const parsed = JSON.parse(dataStr);
+              if (parsed.text) {
+                accumulatedText += parsed.text;
+                onChunk(accumulatedText);
+              }
+            } catch (e) {
+              // Ignore malformed JSON chunk
+            }
+          }
+        }
+      }
+
+      return { text: accumulatedText, source: "gemini-stream" };
+    }
+
+    // Direct JSON response fallback
+    const data = await response.json();
+    const finalTxt = data.text || data.message || "";
+    onChunk(finalTxt);
+    return { text: finalTxt, source: "gemini-json" };
+  } catch (err) {
+    clearTimeout(timeoutId);
+    console.warn("API chat stream failed; falling back to grounded engine:", err.message);
+
+    // Friendly fallback response
+    const offlineResult = answerRecruiterQueryOffline(message);
+    onChunk(offlineResult.text);
+    return {
+      ...offlineResult,
+      source: "grounded-engine",
+    };
+  }
+}
+
+/**
+ * Standard promise-based chat message handler.
+ */
+export async function sendChatMessage(message, conversationHistory = []) {
+  let fullText = "";
+  const result = await sendChatMessageStream(message, conversationHistory, (text) => {
+    fullText = text;
+  });
   return {
-    ...offlineResult,
-    source: "grounded-engine",
+    text: result.text || fullText,
+    source: result.source,
   };
 }
 

@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { handleServerChat, handleServerJobAnalysis } from "./api/aiService.js";
+import { handleServerChatStream } from "./api/aiService.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -21,24 +21,24 @@ function aiApiDevPlugin() {
           });
 
           req.on("end", async () => {
-            res.setHeader("Content-Type", "application/json");
-
             try {
               const parsed = body ? JSON.parse(body) : {};
 
               if (url === "/api/chat") {
-                const result = await handleServerChat(parsed.message, parsed.history);
-                res.statusCode = 200;
-                res.end(JSON.stringify(result));
+                await handleServerChatStream(req, res, parsed);
               } else if (url === "/api/analyze-job") {
-                const result = await handleServerJobAnalysis(parsed.jobDescription);
-                res.statusCode = 200;
-                res.end(JSON.stringify(result));
+                await handleServerChatStream(req, res, {
+                  message: `Analyze this job description for fit: ${parsed.jobDescription || ""}`,
+                  history: [],
+                });
               }
             } catch (err) {
               console.error(`[Dev AI API] Error handling ${url}:`, err.message);
-              res.statusCode = 500;
-              res.end(JSON.stringify({ error: err.message }));
+              if (!res.headersSent) {
+                res.statusCode = 500;
+                res.setHeader("Content-Type", "application/json");
+                res.end(JSON.stringify({ error: err.message }));
+              }
             }
           });
           return;

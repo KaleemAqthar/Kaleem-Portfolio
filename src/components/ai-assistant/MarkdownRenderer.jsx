@@ -28,19 +28,51 @@ function parseInline(text) {
     }
 
     if (match[1] && match[2]) {
-      // Link: [label](url)
-      tokens.push(
-        <a
-          key={`link-${key++}`}
-          href={match[2]}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 font-medium text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 underline underline-offset-2 transition-colors"
-        >
-          <span>{match[1]}</span>
-          <ExternalLink size={11} className="inline flex-shrink-0 opacity-80" />
-        </a>
-      );
+      const label = match[1].trim();
+      const url = match[2];
+      const isLiveDemo = /live\s*demo|view\s*live/i.test(label);
+      const isGithub = /github|source\s*code|repo/i.test(label) || url.includes("github.com");
+
+      if (isLiveDemo) {
+        tokens.push(
+          <a
+            key={`link-${key++}`}
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="live-demo-pill"
+          >
+            <span>{label}</span>
+            <ExternalLink size={12} className="flex-shrink-0" />
+          </a>
+        );
+      } else if (isGithub) {
+        tokens.push(
+          <a
+            key={`link-${key++}`}
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="github-link-pill"
+          >
+            <span>{label}</span>
+            <ExternalLink size={12} className="flex-shrink-0" />
+          </a>
+        );
+      } else {
+        tokens.push(
+          <a
+            key={`link-${key++}`}
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 font-medium underline underline-offset-2 transition-colors"
+          >
+            <span>{label}</span>
+            <ExternalLink size={11} className="inline flex-shrink-0 opacity-80" />
+          </a>
+        );
+      }
     } else if (match[3]) {
       // Bold: **text**
       tokens.push(
@@ -53,7 +85,7 @@ function parseInline(text) {
       tokens.push(
         <code
           key={`code-${key++}`}
-          className="px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-[#1e1e1e] border border-neutral-200 dark:border-[#2a2a2a] text-[12.5px] font-mono text-purple-700 dark:text-purple-300"
+          className="px-1.5 py-0.5 rounded border text-[12.5px] font-mono"
         >
           {match[4]}
         </code>
@@ -92,9 +124,9 @@ export default function MarkdownRenderer({ content, className = "" }) {
             {currentList.items.map((item, idx) => (
               <li
                 key={idx}
-                className="flex items-start space-x-2.5 text-[13.5px] text-neutral-700 dark:text-neutral-200 leading-relaxed"
+                className="flex items-start space-x-2.5 text-[13.5px] leading-relaxed"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-purple-500 dark:bg-purple-400 mt-2 flex-shrink-0 shadow-[0_0_6px_rgba(168,85,247,0.4)]" />
+                <span className="w-1.5 h-1.5 rounded-full mt-2 flex-shrink-0" />
                 <div className="flex-1">{parseInline(item)}</div>
               </li>
             ))}
@@ -106,9 +138,9 @@ export default function MarkdownRenderer({ content, className = "" }) {
             {currentList.items.map((item, idx) => (
               <li
                 key={idx}
-                className="flex items-start space-x-2.5 text-sm text-neutral-700 dark:text-gray-200 leading-relaxed"
+                className="flex items-start space-x-2.5 text-sm leading-relaxed"
               >
-                <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-purple-500/10 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/20 dark:border-purple-500/30 text-[10.5px] font-bold mt-1 flex-shrink-0">
+                <span className="inline-flex items-center justify-center w-4 h-4 rounded-full border text-[10.5px] font-bold mt-1 flex-shrink-0">
                   {idx + 1}
                 </span>
                 <div className="flex-1">{parseInline(item)}</div>
@@ -156,7 +188,7 @@ export default function MarkdownRenderer({ content, className = "" }) {
       blocks.push(
         <h4
           key={`h4-${i}`}
-          className="mt-3.5 mb-1.5 text-xs sm:text-sm font-semibold text-purple-700 dark:text-purple-300 tracking-tight"
+          className="mt-3.5 mb-1.5 text-xs sm:text-sm font-semibold tracking-tight"
         >
           {parseInline(trimmed.replace(/^###\s+/, ""))}
         </h4>

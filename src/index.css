@@ -4208,19 +4208,29 @@ section > div {
 }
 
 /* =========================================================
-   PREMIUM CHAT INTERFACE SCROLLBAR
+   PREMIUM CHAT INTERFACE SCROLLBAR (monochrome — scoped
+   in chat-widget.css; this rule is the fallback)
 ========================================================= */
 
 .chat-feed-scroll::-webkit-scrollbar {
-  width: 6px;
+  width: 4px;
 }
 .chat-feed-scroll::-webkit-scrollbar-track {
-  background: rgba(17, 24, 39, 0.5);
+  background: transparent;
 }
 .chat-feed-scroll::-webkit-scrollbar-thumb {
-  background: rgba(139, 92, 246, 0.3);
+  background: rgba(255,255,255,0.12);
   border-radius: 9999px;
 }
 .chat-feed-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(139, 92, 246, 0.6);
+  background: rgba(255,255,255,0.22);
+}
+.dark .chat-feed-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.12);
+}
+:root:not(.dark) .chat-feed-scroll::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.12);
+}
+:root:not(.dark) .chat-feed-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(0,0,0,0.22);
 }
