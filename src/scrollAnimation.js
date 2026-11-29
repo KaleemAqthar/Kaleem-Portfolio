@@ -1,4 +1,6 @@
-const initScrollAnimation = () => {
+export function initScrollAnimation() {
+  if (typeof IntersectionObserver === "undefined") return;
+
   const elements = document.querySelectorAll(
     "#about > div, #skills > div, #projects > div, #contact > div"
   );
@@ -18,9 +20,13 @@ const initScrollAnimation = () => {
   );
 
   elements.forEach((element) => {
+    if (element.getBoundingClientRect().top < window.innerHeight) return;
     element.classList.add("scroll-hidden");
     observer.observe(element);
   });
-};
 
-window.addEventListener("load", initScrollAnimation);
+  return () => {
+    observer.disconnect();
+    elements.forEach((element) => element.classList.remove("scroll-hidden", "scroll-show"));
+  };
+}

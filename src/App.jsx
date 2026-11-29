@@ -1,4 +1,7 @@
-import { Routes, Route } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, Routes, Route, useLocation } from "react-router-dom";
+import { getPage } from "./seo";
+import { initScrollAnimation } from "./scrollAnimation";
 
 import AppleDock from "./components/AppleDock";
 import PortfolioBackground from "./components/ui/background-snippets";
@@ -6,6 +9,7 @@ import { ThemeToggle } from "./components/ThemeToggle";
 import FloatingAIRobot from "./components/ai-assistant/FloatingAIRobot";
 
 import Hero from "./sections/Hero";
+import SkillsMarquee from "./sections/SkillsMarquee";
 import About from "./sections/About";
 import Skills from "./sections/Skills";
 import Experience from "./sections/Experience";
@@ -31,10 +35,13 @@ function Layout({ children, showDock = false }) {
 }
 
 function Portfolio() {
+  useEffect(initScrollAnimation, []);
+
   return (
     <Layout showDock={true}>
       <main>
         <Hero />
+        <SkillsMarquee />
         <About />
         <Skills />
         <Experience />
@@ -46,6 +53,19 @@ function Portfolio() {
 }
 
 function App() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const page = getPage(pathname);
+    document.title = page.title;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", page.description);
+
+    const robots = document.querySelector('meta[name="robots"]') ?? document.createElement("meta");
+    robots.name = "robots";
+    robots.content = page.noindex ? "noindex, follow" : "index, follow";
+    if (!robots.isConnected) document.head.append(robots);
+  }, [pathname]);
+
   return (
     <Routes>
       <Route
@@ -76,6 +96,17 @@ function App() {
         element={
           <Layout showDock={false}>
             <BookCall />
+          </Layout>
+        }
+      />
+      <Route
+        path="*"
+        element={
+          <Layout>
+            <main className="mx-auto max-w-xl px-6 py-32 text-center">
+              <h1 className="mb-4 text-3xl font-semibold">Page not found</h1>
+              <Link className="underline" to="/">Back to the portfolio</Link>
+            </main>
           </Layout>
         }
       />

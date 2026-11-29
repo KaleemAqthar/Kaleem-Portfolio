@@ -15,7 +15,6 @@ import "./index.css";
 
 import App from "./App.jsx";
 import { ThemeProvider } from "./components/theme-provider";
-import "./scrollAnimation.js";
 
 
 createRoot(

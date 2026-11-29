@@ -1,5 +1,16 @@
 # React + Vite
 
+## Search setup for deployment
+
+`npm run build` generates HTML for each route, along with `dist/sitemap.xml` and `dist/robots.txt`.
+The build uses the portfolio URL in `portfolio_data.json` by default. When switching domains, set
+`SEO_SITE_URL` to the primary HTTPS origin in the production build environment and redeploy.
+If the previous domain was public, permanently redirect its URLs to the corresponding paths on the new domain.
+
+Verify the domain in [Google Search Console](https://search.google.com/search-console/), submit
+`/sitemap.xml`, and use URL Inspection to request indexing for the homepage and `/explore`.
+Those are the two search landing pages. Contact and booking stay available through the site navigation.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:
